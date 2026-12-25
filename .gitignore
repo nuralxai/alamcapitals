@@ -1,0 +1,29 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+.pack/
+*.tsbuildinfo
+next-env.d.ts
+
+# release packages and previews
+*.tar.gz
+*.zip
+/preview.html
+
+# settings and secrets
+.env*
+!.env.example
+*.pem
+*.key
+id_*
+
+# data and logs
+/data/
+*.log
+
+# editors and systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
