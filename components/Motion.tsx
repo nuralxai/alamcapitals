@@ -17,6 +17,11 @@ export default function Motion() {
     import("@/lib/motion/favicon").then(({ startFavicon }) => { if (!gone) stop = startFavicon(); }).catch(() => { /* the static icon stays */ });
     return () => { gone = true; stop(); };
   }, []);
+  useEffect(() => { // light behind the logo pointer
+    let stop = () => {}, gone = false;
+    import("@/lib/motion/cursor").then(({ startCursor }) => { if (!gone) stop = startCursor(); }).catch(() => { /* the logo pointer works without it */ });
+    return () => { gone = true; stop(); };
+  }, []);
   useEffect(() => { const t = requestAnimationFrame(() => engine.current?.refresh()); return () => cancelAnimationFrame(t); }, [path]);
   return <canvas data-field aria-hidden="true" />;
 }

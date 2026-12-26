@@ -531,3 +531,18 @@ html[data-motion=off] *,html[data-motion=off] ::before,html[data-motion=off] ::a
   .footer-grid{text-align:center;justify-items:center}.footer ul{display:grid;justify-items:center}.foot-logo{margin-inline:auto}
   .footer-grid>*{width:100%}
 }
+
+/* The ALAM logo as the mouse pointer. It points with the tip of the top petal and grows over anything clickable.
+   Each list ends in the system pointer, which shows if the picture can't load. Touch screens never match. */
+@media(hover:hover) and (pointer:fine) and (forced-colors:none){
+  html{cursor:url("./cursor/logo.png") 16 1,auto;cursor:image-set(url("./cursor/logo.png") 1x,url("./cursor/logo@2x.png") 2x) 16 1,auto}
+  a[href],button,summary,label,.btn,.menu-btn,.linkbtn,.prism li,.faq summary,details.jump summary{cursor:url("./cursor/logo-link.png") 21 2,pointer;cursor:image-set(url("./cursor/logo-link.png") 1x,url("./cursor/logo-link@2x.png") 2x) 21 2,pointer}
+  input,textarea,[contenteditable]{cursor:text}
+  input:is([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio],[type=range],[type=file],[type=color]),select{cursor:pointer}
+}
+.cursor-light{position:fixed;inset:0;z-index:90;overflow:hidden;contain:strict;pointer-events:none;visibility:hidden}.cursor-light.on{visibility:visible}
+.cursor-light i{position:absolute;left:0;top:0;border-radius:50%;opacity:0;will-change:transform,opacity}
+.cursor-light .dot{width:26px;height:26px;margin:-13px 0 0 -13px;background:radial-gradient(closest-side,currentColor,transparent)}
+.cursor-light .glow{width:92px;height:92px;margin:-46px 0 0 -46px;background:radial-gradient(closest-side,rgba(254,237,43,.5),rgba(91,201,64,.28) 55%,transparent);transition:opacity .35s}
+.cursor-light.hot .glow{opacity:1}
+@media print{.cursor-light{display:none}}
