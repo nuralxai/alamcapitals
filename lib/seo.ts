@@ -38,7 +38,7 @@ export const siteGraph = {
 
 /** The Research page's text without its link marks. */
 const researchText = research.text.map((t) => t.replace(/[[\]]/g, ""));
-const FOUNDATION = { "@type": "Organization", "@id": irairf.url + "#organization", name: "Institute of Robotic and Artificial Intelligence Research Foundation", alternateName: irairf.short, url: irairf.url };
+const FOUNDATION = { "@type": "Organization", "@id": irairf.url + "#organization", name: "Institute of Robotics and Artificial Intelligence Research Foundation", alternateName: irairf.short, url: irairf.url };
 
 export const pageGraphs = {
   home: { "@context": "https://schema.org", ...page("WebPage", "/", site.name, site.summary) },

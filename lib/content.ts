@@ -150,7 +150,7 @@ export const about = {
 };
 
 /** The foundation's own website, linked from the Research page. */
-export const irairf = { name: "Institute of Robotic and Artificial Intelligence Research Foundation (IRAIRF)", short: "IRAIRF", url: "https://irairf.com/" };
+export const irairf = { name: "Institute of Robotics and Artificial Intelligence Research Foundation (IRAIRF)", short: "IRAIRF", url: "https://irairf.com/" };
 
 export const research = {
   h1: "Research: IRAIRF Partnership",
