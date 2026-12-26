@@ -1,15 +1,12 @@
-// The tab icon draws itself: the two strokes of the "A" run down from the top, then the petal opens and glows softly.
-// It redraws a 64 px canvas about 12 times a second and stops when the tab is hidden, when motion is reduced or when
-// the visitor pressed "Pause animation". The shapes and colours are those of app/icon.svg, which stays in place for
-// browsers and crawlers that ignore script-made icons.
-const LEGS = [ // back to front
-  { to: [51, 51], grad: [32, 12, 52, 52], stops: [[0.4, "#ff9a10"], [1, "#f9221f"]] },
-  { to: [13, 51], grad: [32, 12, 12, 52], stops: [[0.45, "#5bc940"], [1, "#2f88ec"]] },
-] as const;
-const TOP = [32, 13], PETAL = "M32 54C23.400 47.100 23.400 38.820 32 31C40.600 38.820 40.600 47.100 32 54Z", PETAL_BASE = [32, 54];
-const SIZE = 64, FPS = 12, CYCLE = 8;
-const clamp = (x: number) => Math.min(1, Math.max(0, x));
-const ease = (x: number) => 1 - Math.pow(1 - clamp(x), 3);
+// The tab icon draws itself: one ribbon in the logo's five colours runs through the petals of a lotus, holds with a slow
+// breath, then runs out again. It redraws a 64 px canvas about 12 times a second and stops when the tab is hidden, when
+// motion is reduced or when the visitor pressed "Pause animation". The shape and colours are those of app/icon.svg, which
+// stays in place for browsers and crawlers that ignore script-made icons.
+const LOTUS = "M32 54C6 54 2 34 6 25C20 25 32 38 32 54C18 38 20 18 32 8C44 18 46 38 32 54C32 38 44 25 58 25C62 34 58 54 32 54Z";
+const COLOURS = [[0.05, "#2f88ec"], [0.28, "#5bc940"], [0.5, "#ffd21a"], [0.72, "#ff9a10"], [0.95, "#f9221f"]] as const;
+const SIZE = 64, FPS = 12, CYCLE = 8, DRAW = 1.8, LEAVE = 0.9;
+/** Eases in and out, from 0 to 1. */
+const ease = (x: number) => { const c = Math.min(1, Math.max(0, x)); return c * c * (3 - 2 * c); };
 
 export function startFavicon() {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -20,27 +17,18 @@ export function startFavicon() {
   const links = [...document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]:not([rel~="apple-touch-icon"])')];
   if (!links.length) return () => {};
   const saved = links.map((l) => ({ l, href: l.getAttribute("href") ?? "", type: l.getAttribute("type"), sizes: l.getAttribute("sizes") }));
-  const gradient = ([x0, y0, x1, y1]: readonly number[], stops: readonly (readonly [number, string])[]) => {
-    const g = ctx.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => g.addColorStop(o, c)); return g;
-  };
-  const tile = gradient([0, 0, 0, 64], [[0, "#0b3a1d"], [1, "#04170c"]]);
-  const legs = LEGS.map((l) => ({ to: l.to, paint: gradient(l.grad, l.stops) }));
-  const petal = new Path2D(PETAL);
+  const paint = ctx.createLinearGradient(4, 0, 60, 0); COLOURS.forEach(([o, c]) => paint.addColorStop(o, c));
+  const lotus = new Path2D(LOTUS);
+  const outline = document.createElementNS("http://www.w3.org/2000/svg", "path"); outline.setAttribute("d", LOTUS);
+  const length = outline.getTotalLength();
   const frame = (t: number) => {
-    const s = t % CYCLE, out = 1 - ease((s - (CYCLE - 0.6)) / 0.6); // everything folds back just before the next round
-    ctx.clearRect(0, 0, SIZE, SIZE);
-    ctx.fillStyle = tile; ctx.beginPath(); ctx.roundRect(0, 0, SIZE, SIZE, 15); ctx.fill();
-    ctx.lineWidth = 10; ctx.lineCap = "round";
-    legs.forEach(({ to, paint }) => {
-      const k = ease(s / 0.9) * out;
-      ctx.strokeStyle = paint; ctx.beginPath(); ctx.moveTo(TOP[0], TOP[1]);
-      ctx.lineTo(TOP[0] + (to[0] - TOP[0]) * k, TOP[1] + (to[1] - TOP[1]) * k); ctx.stroke();
-    });
-    const open = ease((s - 0.6) / 0.8) * out;
-    if (open < 0.02) return;
-    const breath = 1 - 0.07 * (0.5 - 0.5 * Math.cos(Math.max(0, s - 1.4) * 2.1));
-    ctx.save(); ctx.translate(PETAL_BASE[0], PETAL_BASE[1]); ctx.scale(open * breath, open * breath); ctx.translate(-PETAL_BASE[0], -PETAL_BASE[1]);
-    ctx.fillStyle = "#feed2b"; ctx.fill(petal); ctx.restore();
+    const s = t % CYCLE, held = Math.min(Math.max(0, s - DRAW), CYCLE - LEAVE - DRAW);
+    const from = length * ease((s - (CYCLE - LEAVE)) / LEAVE) * 0.98, to = length * (0.02 + 0.98 * ease(s / DRAW)); // never quite empty
+    const breath = 1 - 0.05 * (0.5 - 0.5 * Math.cos((held / (CYCLE - LEAVE - DRAW)) * Math.PI * 4));
+    ctx.clearRect(0, 0, SIZE, SIZE); ctx.save();
+    ctx.translate(32, 54); ctx.scale(breath, breath); ctx.translate(-32, -54);
+    ctx.strokeStyle = paint; ctx.lineWidth = 7.5; ctx.lineCap = ctx.lineJoin = "round";
+    ctx.setLineDash([to - from, length * 2]); ctx.lineDashOffset = -from; ctx.stroke(lotus); ctx.restore();
   };
   const apply = () => { const u = canvas.toDataURL("image/png"); links.forEach((l) => { l.type = "image/png"; l.removeAttribute("sizes"); l.href = u; }); };
   let timer = 0, t0 = 0, on = false;

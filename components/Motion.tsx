@@ -12,7 +12,7 @@ export default function Motion() {
     import("@/lib/motion/engine").then(({ start }) => { if (!gone) engine.current = start(); }).catch(() => { /* the site reads fully without it */ });
     return () => { gone = true; engine.current?.destroy(); engine.current = null; };
   }, []);
-  useEffect(() => { // animated tab icon: the "A" draws itself
+  useEffect(() => { // animated tab icon: a ribbon draws the lotus
     let stop = () => {}, gone = false;
     import("@/lib/motion/favicon").then(({ startFavicon }) => { if (!gone) stop = startFavicon(); }).catch(() => { /* the static icon stays */ });
     return () => { gone = true; stop(); };
