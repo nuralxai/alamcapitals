@@ -22,6 +22,8 @@ const LOOK: Record<ProductCode, [scene: string, layout: string, colour: string]>
   video: ["vision", "detect", "#6fdc55"],
   testing: ["suite", "suite", "#ffa62e"],
 };
+const newTab = { target: "_blank", rel: "noopener noreferrer" };
+const NewTab = () => <span className="visually-hidden"> (opens the product website in a new tab)</span>;
 const tone = (c: string) => ({ "--c": c }) as CSSProperties;
 
 export default function Products() {
@@ -31,7 +33,7 @@ export default function Products() {
       <Hero scene="network" title={productsPage.h1}>
         <p>{productsPage.intro}</p>
         <nav aria-label="Products">
-          <ul className="prod-index">{products.map((p) => <li key={p.anchor}><a href={`#${p.anchor}`}>{p.name}</a></li>)}</ul>
+          <ul className="prod-index">{products.map((p) => <li key={p.anchor}>{p.url ? <a href={p.url} {...newTab}><span className="ext">{p.name}</span><NewTab /></a> : <a href={`#${p.anchor}`}>{p.name}</a>}</li>)}</ul>
         </nav>
       </Hero>
       <div className="acts">
@@ -41,11 +43,13 @@ export default function Products() {
         {products.map((p, i) => {
           const [scene, layout, colour] = LOOK[p.anchor];
           return (
-            <section key={p.anchor} id={p.anchor} className={`scene act prod${i % 2 ? " flip" : ""}`} data-scene={scene} aria-labelledby={`${p.anchor}-h`} style={tone(colour)}>
+            <section key={p.anchor} id={p.anchor} className={`scene act prod${i % 2 ? " flip" : ""}`} data-scene={scene} aria-label={p.name} style={tone(colour)}>
+              {/* Pointer shortcut over the picture. Keyboards and screen readers get the same link from the name and the button. */}
+              {p.url ? <a className="act-hit" href={p.url} {...newTab} tabIndex={-1} aria-hidden="true"><span className="ext">Visit {p.name}</span></a> : null}
               <div className="container"><div className="act-copy">
                 <ProductArt code={p.anchor} />
                 {p.status ? <span className="badge">{p.status}</span> : null}
-                <h2 id={`${p.anchor}-h`}><Words text={p.name} /></h2>
+                <h2>{p.url ? <a href={p.url} {...newTab}><Words text={p.name} /><NewTab /></a> : <Words text={p.name} />}</h2>
                 <p className="subtitle">{p.subtitle}</p>
                 {p.text.map((t) => <p key={t} className="copy">{t}</p>)}
                 <h3>{p.capsLabel}</h3>
@@ -54,7 +58,7 @@ export default function Products() {
                 {p.qualification ? <p className="note">{p.qualification}</p> : null}
                 <div className="actions">
                   {p.actions.map((a, k) => a.href
-                    ? <a key={a.href} className={`btn${k ? " secondary" : ""}`} href={a.href}><span className="ext">{a.label}</span><span className="visually-hidden"> (external site)</span></a>
+                    ? <a key={a.href} className={`btn${k ? " secondary" : ""}`} href={a.href} {...newTab}><span className="ext">{a.label}</span><NewTab /></a>
                     : <WhatsAppCta key={a.label} about={p.anchor} secondary={k > 0}>{a.label}</WhatsAppCta>)}
                 </div>
               </div></div>

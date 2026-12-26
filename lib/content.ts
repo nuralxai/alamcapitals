@@ -83,23 +83,24 @@ export const productsPage = {
 export type Action = { label: string; href?: string; };
 
 export const products: {
-  anchor: ProductCode; name: string; subtitle: string; status?: string; text: string[];
+  /** `url`: the product's own website. Its name, picture and entry in the list at the top of the page open it. */
+  anchor: ProductCode; name: string; url?: string; subtitle: string; status?: string; text: string[];
   capsLabel: string; caps: string[]; audience?: string; qualification?: string; actions: Action[];
 }[] = [
-  { anchor: "tracle", name: "tracle.ai", subtitle: "AI-Powered Recruitment Intelligence",
+  { anchor: "tracle", name: "tracle.ai", url: "https://www.tracle.ai", subtitle: "AI-Powered Recruitment Intelligence",
     text: ["tracle.ai is an intelligent recruitment platform designed to help enterprises and recruitment agencies source, evaluate and validate candidates against specific job requirements.",
       "The platform analyses candidate profiles, professional experience and project evidence to help recruiters make informed hiring decisions."],
     capsLabel: "Key capabilities",
     caps: ["Intelligent candidate sourcing", "Job description analysis", "CV and professional profile assessment", "Candidate-to-job matching", "Technical skills evaluation", "Experience and credential validation", "AI-assisted interview preparation", "Recruitment analytics and reporting"],
     audience: "Recruitment agencies, enterprise HR departments, technology companies and talent acquisition teams.",
-    actions: [{ label: "Explore tracle.ai", href: "https://tracle.ai" }, { label: "Request a Demo" }] },
-  { anchor: "iqaudi", name: "iQAudi", subtitle: "AI-Based Cyber Security & Audit Platform",
+    actions: [{ label: "Explore tracle.ai", href: "https://www.tracle.ai" }, { label: "Request a Demo" }] },
+  { anchor: "iqaudi", name: "iQAudi", url: "https://www.iqaudi.com", subtitle: "AI-Based Cyber Security & Audit Platform",
     text: ["iQAudi is an AI-based cyber security and audit platform designed for organisations across multiple industries.",
       "The platform also supports cyber insurance underwriting, bringing cyber security and audit together with the assessment of cyber risk."],
     capsLabel: "Platform areas",
     caps: ["AI-based cyber security", "AI-based audit", "Multi-industry use", "Cyber insurance underwriting"],
     audience: "Organisations across multiple industries and cyber insurance underwriting teams.",
-    actions: [{ label: "Request a Demonstration" }] },
+    actions: [{ label: "Explore iQAudi", href: "https://www.iqaudi.com" }, { label: "Request a Demonstration" }] },
   { anchor: "dengue", name: "Dengue Early Identification & Management", subtitle: "AI-Assisted Mobile Healthcare", status: "In development",
     text: ["An AI-assisted mobile healthcare initiative being developed to support early identification of patients who may be at risk of dengue-related deterioration.",
       "The proposed platform combines smartphone camera analysis, physiological indicators, reported symptoms and patient history to support clinical assessment and follow-up monitoring."],
