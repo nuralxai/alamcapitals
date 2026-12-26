@@ -21,9 +21,17 @@ const TOPICS: Record<string, string> = {
   testing: "AI-Powered Software Testing",
 };
 
+/** Registrations on the Research page open with their own request instead of an enquiry. */
+const REQUESTS: Record<string, string> = {
+  "research-program": "register for the Research Program (IRAIRF partnership)",
+  internship: "register for an Internship (IRAIRF partnership)",
+  "malaysia-chapter": "join the Chapter in Malaysia (IRAIRF partnership)",
+};
+const pick = (from: Record<string, string>, about: string | null) => (about && Object.hasOwn(from, about) ? from[about] : undefined);
+
 export function chatUrl(about: string | null) {
   const number = process.env.WHATSAPP_NUMBER;
   if (!number || !/^\d{8,15}$/.test(number)) throw new Error("WHATSAPP_NUMBER is missing or not digits only. See .env.example.");
-  const topic = (about && Object.hasOwn(TOPICS, about) && TOPICS[about]) || "your services";
-  return `https://wa.me/${number}?text=${encodeURIComponent(`Hello ALAM CAPITALS, I would like to enquire about ${topic}.`)}`;
+  const request = pick(REQUESTS, about) ?? `enquire about ${pick(TOPICS, about) ?? "your services"}`;
+  return `https://wa.me/${number}?text=${encodeURIComponent(`Hello ALAM CAPITALS, I would like to ${request}.`)}`;
 }

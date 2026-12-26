@@ -14,9 +14,10 @@ export const site = {
     "An emerging technology company delivering cloud, artificial intelligence, software engineering and cyber security solutions from Malaysia to global markets.",
   nav: [
     { href: "/", label: "Home" },
+    { href: "/about-us", label: "About Us" },
+    { href: "/research", label: "Research" },
     { href: "/services", label: "Services" },
     { href: "/products", label: "Products" },
-    { href: "/about-us", label: "About Us" },
     { href: "/contact-us", label: "Contact Us" },
   ],
 };
@@ -145,6 +146,24 @@ export const about = {
   reasons: [
     "Combined technology and business expertise", "End-to-end project ownership", "Emerging and legacy technology capabilities",
     "Flexible global delivery models", "Security-conscious engineering", "Research and product innovation", "Long-term technology partnerships",
+  ],
+};
+
+/** The foundation's own website, linked from the Research page. */
+export const irairf = { name: "Institute of Robotic and Artificial Intelligence Research Foundation (IRAIRF)", short: "IRAIRF", url: "https://irairf.com/" };
+
+export const research = {
+  h1: "Research: IRAIRF Partnership",
+  /** "[...]" marks a link to the foundation's website. */
+  text: [
+    `ALAM CAPITALS BERHAD and the [${irairf.name}] share a vision for global emerging technology research and product development. The partnership aims to connect researchers, industry experts, universities and businesses to turn advances in areas such as artificial intelligence, robotics and quantum computing into practical products for public use. [${irairf.short}] describes research and industry collaboration as central to its work.`,
+    `Talent development is equally important to that vision. Through hands-on projects, internships, and upskilling and reskilling programmes, the partnership seeks to build a global pool of people equipped to develop and apply new technologies. Its long-term goal is to democratise technological advancement: making useful innovations and the skills to create them more accessible to communities worldwide. [${irairf.short}] lists research, upskilling and reskilling as its core priorities.`,
+  ],
+  /** The three calls to action. `anchor` is also the WhatsApp topic; `points` are words from the text above. */
+  joins: [
+    { anchor: "research-program", title: "Research Program", cta: "Register for the Research Program", points: ["Artificial intelligence", "Robotics", "Quantum computing"] },
+    { anchor: "internship", title: "Internship", cta: "Register for an Internship", points: ["Hands-on projects", "Upskilling", "Reskilling"] },
+    { anchor: "malaysia-chapter", title: "Chapter in Malaysia", cta: "Join the Chapter in Malaysia", points: ["Researchers", "Industry experts", "Universities", "Businesses"] },
   ],
 };
 

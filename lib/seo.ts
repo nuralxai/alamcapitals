@@ -1,5 +1,5 @@
 // Structured data for search engines and AI answer engines. Everything is built from lib/content.ts, so it cannot drift from the page text.
-import { about, contact, home, products, services, site } from "./content";
+import { about, contact, home, irairf, products, research, services, site } from "./content";
 
 const url = (path = "") => site.origin + path;
 const ORG = url("/#organization"), SITE = url("/#website");
@@ -36,6 +36,10 @@ export const siteGraph = {
   ],
 };
 
+/** The Research page's text without its link marks. */
+const researchText = research.text.map((t) => t.replace(/[[\]]/g, ""));
+const FOUNDATION = { "@type": "Organization", "@id": irairf.url + "#organization", name: "Institute of Robotic and Artificial Intelligence Research Foundation", alternateName: irairf.short, url: irairf.url };
+
 export const pageGraphs = {
   home: { "@context": "https://schema.org", ...page("WebPage", "/", site.name, site.summary) },
   services: {
@@ -50,6 +54,14 @@ export const pageGraphs = {
     "@graph": [
       page("CollectionPage", "/products", "Products", "AI products: tracle.ai recruitment, iQAudi cyber security and audit, dengue early identification research, video analytics and software testing."),
       { "@type": "ItemList", itemListElement: products.map((p, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "SoftwareApplication", "@id": url(`/products#${p.anchor}`), name: p.name, alternateName: p.subtitle, description: p.text[0], applicationCategory: "BusinessApplication", featureList: p.caps, creator: { "@id": ORG }, url: url(`/products#${p.anchor}`) } })) },
+    ],
+  },
+  research: {
+    "@context": "https://schema.org",
+    "@graph": [
+      page("WebPage", "/research", "Research", researchText[0], { headline: research.h1, mentions: [{ "@id": FOUNDATION["@id"] }] }),
+      FOUNDATION,
+      { "@type": "ItemList", name: "Ways to take part", itemListElement: research.joins.map((j, i) => ({ "@type": "ListItem", position: i + 1, name: j.cta, url: url(`/research#${j.anchor}`) })) },
     ],
   },
   about: { "@context": "https://schema.org", ...page("AboutPage", "/about-us", "About Us", about.intro[0]) },
@@ -72,9 +84,10 @@ ${about.intro[0]}
 
 ## Pages
 - [Home](${url("/")}): ${home.intro[0]}
+- [About Us](${url("/about-us")}): vision, mission, group companies and global presence.
+- [Research](${url("/research")}): partnership with the ${irairf.name}. ${research.joins.map((j) => j.cta).join("; ")}.
 - [Services](${url("/services")}): ${services.map((s) => s.title).join("; ")}.
 - [Products](${url("/products")}): ${products.map((p) => p.name).join(", ")}.
-- [About Us](${url("/about-us")}): vision, mission, group companies and global presence.
 - [Contact Us](${url("/contact-us")}): headquarters address and WhatsApp chat.
 
 ## Facts
@@ -82,6 +95,11 @@ ${about.intro[0]}
 - Group companies: ${about.companies.map((c) => `${c.name} (${c.spec})`).join("; ")}.
 - Industries served: ${home.industries.join(", ")}.
 - Contact: through the WhatsApp chat button on ${url("/contact-us")}. There is no enquiry form.
+
+## Research: IRAIRF partnership
+${researchText.join("\n\n")}
+
+Foundation website: ${irairf.url}
 
 ## Questions and answers
 ${faq.map((f) => `**${f.q}** ${f.a}`).join("\n\n")}

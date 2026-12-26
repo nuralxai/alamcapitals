@@ -10,7 +10,7 @@ export const chatHref = (about?: string) => `/whatsapp${about ? `?about=${about}
 export function WhatsAppButton() {
   return <a className="wa" href={chatHref()} target="_blank" rel="noopener noreferrer"><Icon /><span className="wa-label">Chat on WhatsApp</span><NewTab /></a>;
 }
-/** WhatsApp as a button, or with `plain` as a text link. `about` sets the topic of the opening message. */
-export function WhatsAppCta({ about, plain = false, secondary = false, children = "Chat on WhatsApp" }: { about?: string; plain?: boolean; secondary?: boolean; children?: ReactNode }) {
-  return <a className={plain ? "wa-link" : `btn wa-btn${secondary ? " secondary" : ""}`} href={chatHref(about)} target="_blank" rel="noopener noreferrer"><Icon /><span>{children}</span><NewTab /></a>;
+/** WhatsApp as a button, or with `plain` as a text link. `about` sets the topic of the opening message; `major` makes the button large. */
+export function WhatsAppCta({ about, plain = false, secondary = false, major = false, children = "Chat on WhatsApp" }: { about?: string; plain?: boolean; secondary?: boolean; major?: boolean; children?: ReactNode }) {
+  return <a className={plain ? "wa-link" : `btn wa-btn${secondary ? " secondary" : ""}${major ? " major" : ""}`} href={chatHref(about)} target="_blank" rel="noopener noreferrer"><Icon /><span>{children}</span><NewTab /></a>;
 }

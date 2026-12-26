@@ -249,6 +249,21 @@ details.jump ol{list-style:none;margin:10px 0 0;padding:0}details.jump a{display
 .suite li:hover{background:var(--c);color:var(--ink)}
 @media(max-width:999px){.act .product-art,.act.flip .product-art{left:50%;top:28svh;width:min(72vw,380px)}}
 @media(max-width:560px){.match,.vitals,.detect{grid-template-columns:minmax(0,1fr)}.vault li{min-height:118px;padding:14px;font-size:17px}}
+/* research: each registration has its own layout and a large button */
+.act .btn.major,.join-now .btn{min-height:72px;padding:16px 34px;border-radius:36px;font-size:clamp(18px,1.45vw,22px);line-height:1.25}.btn.major svg{width:28px;height:28px}
+.act .btn.major{margin-top:36px;box-shadow:0 0 44px -10px var(--c)}
+.join-now{list-style:none;margin:34px 0 0;padding:0;display:grid;gap:12px;width:min(100%,430px)}.join-now .btn{--b:var(--c);width:100%;justify-content:flex-start;min-height:64px}
+.act .lead.wide{font-size:clamp(18px,1.6vw,25px);line-height:1.5}.lead a{text-decoration-color:var(--c);text-decoration-thickness:2px}.scene .lead a:hover{color:var(--c)}
+.act.join .caps{margin-top:28px;font-size:clamp(17px,1.35vw,20px)}
+/* internship: three steps up */
+.climb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.climb li{height:calc(84px + var(--k)*42px);padding:16px;border-radius:14px 14px 4px 4px;background:linear-gradient(color-mix(in srgb,var(--c) 52%,var(--bg)),var(--bg));box-shadow:inset 0 3px var(--c)}
+.climb li:hover{background-color:var(--c)}
+/* chapter: people who meet in one place */
+.meet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:relative}
+.meet li{min-height:78px;display:flex;align-items:center;padding:14px 22px;background:color-mix(in srgb,var(--c) 24%,var(--bg));border-radius:22px 22px 4px}.meet li:nth-child(2){border-radius:22px 22px 22px 4px}.meet li:nth-child(3){border-radius:22px 4px 22px 22px}.meet li:nth-child(4){border-radius:4px 22px 22px}
+.meet li:nth-child(even){justify-content:flex-end;text-align:right}.meet li:hover{background:color-mix(in srgb,var(--c) 55%,var(--bg))}
+.meet::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;background:#feed2b;--c:#feed2b}
 .badge{display:inline-block;font-size:15px;font-weight:600;line-height:1;padding:9px 14px;border-radius:20px;background:var(--on);color:var(--field);margin-bottom:20px}
 .note{padding:18px 22px;border:1.5px solid currentColor;border-radius:18px;font-weight:500}
 .ext::after{content:" ↗"}
@@ -449,6 +464,7 @@ html[data-motion=off] *,html[data-motion=off] ::before,html[data-motion=off] ::a
  .match li::after,.suite li::after{animation:pass 6s var(--ease) calc(var(--k)*.3s) infinite}.suite li::before{animation:flash 6s calc(var(--k)*.3s) infinite}
  .vitals li::before{animation:ecg 2.6s linear infinite}.detect li::after{animation:lockon 6s var(--ease) calc(var(--k)*.8s) infinite}
  .cuts li::after{animation:sheen 7s ease-in-out calc(var(--k)*.55s) infinite}.regions .country::before{animation:fire 2.6s ease-out infinite}.regions article:nth-child(2) .country::before{animation-delay:.8s}.regions article:nth-child(3) .country::before{animation-delay:1.6s}
+ .meet::after{animation:fire 2.4s ease-out infinite}
  .dock li::after{animation:blink 2s calc(var(--k)*.28s) infinite}
  .prism li:not(.on) .scene-art *{animation-play-state:paused}
  .drop{animation:drop 5s var(--ease) infinite both}.rain{animation:rain 1.2s linear infinite backwards}.beat{transform-box:fill-box;transform-origin:center;animation:beat 1.5s ease-in-out infinite}
@@ -473,6 +489,7 @@ html[data-motion=off] *,html[data-motion=off] ::before,html[data-motion=off] ::a
   .cuts li{animation-name:c-left}.cuts li:nth-child(even){animation-name:c-right}.act table.eco tbody tr{animation-name:c-right}
   .match li{animation-name:c-left}.vault li{animation-name:c-tile}.vitals li{animation-name:c-type}.detect li{animation-name:c-pop}.suite li{animation-name:c-flip}
   .dock li{animation-name:c-left}.dock li:nth-child(even){animation-name:c-right}
+  .climb li{animation-name:c-lift}.meet li{animation-name:c-left}.meet li:nth-child(even){animation-name:c-right}
   .prism li{animation:slat linear both;animation-timeline:view(block);animation-range:entry 0% entry 70%}
   .cell{animation:unfold linear both;animation-timeline:view();animation-range:entry 0% cover 22%;transform-origin:50% 100%}
   @media(min-width:1000px){.cell:nth-child(3n+1){--ry:34deg}.cell:nth-child(3n){--ry:-34deg}.cell:nth-child(3n+2){animation-range:entry 5% cover 26%}.cell:nth-child(3n){animation-range:entry 10% cover 30%}}
@@ -508,7 +525,8 @@ html[data-motion=off] *,html[data-motion=off] ::before,html[data-motion=off] ::a
   .actions{flex-direction:column;align-items:center}.actions .btn{width:min(100%,320px);justify-content:center}
   .hero-copy,.act-copy,.statement .pin{margin-inline:auto;width:min(100%,560px)}
   .hq-card{margin-inline:auto;text-align:center}.hq-card .wa-btn,.hq-card .btn{margin-inline:auto}
-  .caps{width:fit-content;max-width:100%;margin-inline:auto;text-align:left}
+  .caps{width:fit-content;max-width:100%;margin-inline:auto;text-align:left}.act.join .caps:not(.synapse){width:100%}.synapse{justify-content:center}
+  .join-now{margin-inline:auto;width:min(100%,370px)}.join-now .btn,.act .btn.major{font-size:17px;letter-spacing:-.01em}.join-now .btn{justify-content:center;padding-inline:14px}.act .btn.major{display:flex;width:min(100%,400px);margin-inline:auto;padding-inline:14px}
   .faq h2,.faq summary{text-align:left}.faq h2{text-align:center}.faq details p{text-align:left}
   .footer-grid{text-align:center;justify-items:center}.footer ul{display:grid;justify-items:center}.foot-logo{margin-inline:auto}
   .footer-grid>*{width:100%}

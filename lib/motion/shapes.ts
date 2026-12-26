@@ -3,12 +3,14 @@
 import { DOTS, PETALS, RIBBONS } from "@/lib/logo";
 import { LINES, TOP } from "@/lib/tower";
 import { LAND } from "./land";
+import { MALAYSIA } from "./malaysia";
 import { mind, petal, skinTone } from "./mind";
 
 export type ShapeName = "lotus" | "wave" | "helix" | "network" | "globe" | "hubs" | "signal" | ServiceShape;
 export type ServiceShape = "cloud" | "brain" | "code" | "shield" | "plan" | "links" | "orbits"
   | "crowd" | "vault" | "vitals" | "vision" | "suite"
-  | "skyline" | "eye" | "summit" | "group" | "gem" | "mind";
+  | "skyline" | "eye" | "summit" | "group" | "gem" | "mind"
+  | "reach" | "qubit" | "tree" | "arm" | "launch" | "malaysia";
 type P = [number, number, number];
 
 export const rgb = (h: string): P => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as P;
@@ -103,6 +105,25 @@ function onPerson(): P {
   return [Math.cos(a) * w, y * 0.43, Math.sin(a) * w * 0.6];
 }
 const near = (p: P, d: number): P => [p[0] + (R() - 0.5) * d, p[1] + (R() - 0.5) * d, p[2] + (R() - 0.5) * d];
+
+/** A point on the skin of a rounded limb from a to b, with its radius at each end. `t` is how far along it is. */
+function onLimb(a: P, b: P, ra: number, rb: number, t = R()): P {
+  const d = b.map((c, k) => c - a[k]) as P, L = Math.hypot(...d) || 1, s = onSphere(), dot = (s[0] * d[0] + s[1] * d[1] + s[2] * d[2]) / (L * L);
+  const o = s.map((c, k) => c - d[k] * dot) as P, m = Math.hypot(...o) || 1, r = ra + (rb - ra) * t;
+  return a.map((c, k) => c + d[k] * t + (o[k] / m) * r) as P;
+}
+/** One hand reaching along x to a fingertip at the origin: [from, to, radius, radius]. */
+const HAND: [P, P, number, number][] = (() => {
+  const out: [P, P, number, number][] = [[[-1.85, -0.3, 0], [-1.22, -0.06, 0], 0.19, 0.135]];
+  const finger = (r: number, ...p: P[]) => p.slice(1).forEach((q, k) => out.push([p[k], q, r * (1 - k * 0.12), r * (0.88 - k * 0.12)]));
+  finger(0.075, [-1.16, 0.0, 0], [-0.74, 0.14, 0], [-0.46, 0.17, 0.03], [-0.24, 0.12, 0.03], [-0.05, 0.03, 0]);
+  finger(0.078, [-1.16, -0.04, 0], [-0.7, 0.01, 0.02], [-0.43, -0.04, 0.09], [-0.27, -0.15, 0.11], [-0.2, -0.27, 0.08]);
+  finger(0.074, [-1.16, -0.09, 0], [-0.74, -0.12, 0.02], [-0.51, -0.2, 0.09], [-0.39, -0.32, 0.11], [-0.35, -0.43, 0.07]);
+  finger(0.064, [-1.18, -0.13, 0], [-0.82, -0.24, 0], [-0.66, -0.34, 0.06], [-0.58, -0.44, 0.07], [-0.57, -0.52, 0.03]);
+  finger(0.08, [-1.18, 0.03, 0.03], [-0.98, 0.24, 0.1], [-0.76, 0.35, 0.14], [-0.58, 0.36, 0.12]);
+  return out;
+})();
+const HAND_LEN = HAND.map(([a, b, r]) => Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * (r + 0.05)), HAND_SUM = HAND_LEN.reduce((a, b) => a + b, 0);
 
 /** One form per service and product. All fit in a sphere of about 1.35 units. */
 const SERVICE: Record<ServiceShape, (n: number, put: Put) => void> = {
@@ -305,6 +326,101 @@ const SERVICE: Record<ServiceShape, (n: number, put: Put) => void> = {
       else if (q < 0.66) { const t = R(), a = t * TAU; put(i, near([c[0] + Math.cos(a) * 0.42, c[1] + Math.sin(a) * 0.13, c[2] + Math.sin(a) * 0.4], 0.012), mix(tint[k], WHITE, 0.4), 0.7, t); }
       else if (q < 0.84) { const t = R(); put(i, near([c[0] * t, c[1] * t + Math.sin(t * Math.PI) * 0.16, c[2] * t], 0.02), mix(WHITE, tint[k], t), 0.8, t); }
       else { const t = R(), a = t * TAU; put(i, near([Math.cos(a) * 1.08, 0.03 + 0.19 * Math.sin(a * 2 + 0.4) * 0.4, Math.sin(a) * 1.08], 0.012), spectrum(Math.abs(t * 2 - 1)), 0.5, t); }
+    }
+  },
+  // Research: a human hand and a robotic hand, one spark apart.
+  reach(n, put) {
+    for (let i = 0; i < n; i++) {
+      const q = R(), robot = i % 2 === 1, turn = (p: P): P => (robot ? [0.05 - p[0], -p[1], p[2]] : [p[0] - 0.05, p[1], p[2]]);
+      if (q < 0.86) {
+        let r = R() * HAND_SUM, k = 0; while (r > HAND_LEN[k] && k < HAND.length - 1) r -= HAND_LEN[k++];
+        const [a, b, ra, rb] = HAND[k], x = (p: P) => (p[0] + 1.85) / 1.85;
+        if (robot) { // plates, joint rings and light running to the fingertip
+          const g = R(), t = g < 0.34 ? (R() < 0.5 ? 0.04 : 0.96) : g < 0.75 ? 0.14 + R() * 0.72 : R(), p = g < 0.75 ? onLimb(a, b, ra * (g < 0.34 ? 1.16 : 0.92), rb * (g < 0.34 ? 1.16 : 0.92), t) : near(mix(a, b, t), 0.012);
+          put(i, turn(p), g < 0.34 ? mix(SKY, WHITE, 0.55) : g < 0.75 ? SKY : GREEN, g < 0.34 ? 0.85 : g < 0.75 ? 0.42 : 0.95, g < 0.75 ? -1 : x(p));
+        } else { const p = onLimb(a, b, ra, rb), rim = Math.abs(p[2]) < ra * 0.45; put(i, turn(p), mix(RED, SUN, Math.min(1, 0.25 + x(p) * 0.75)), rim ? 0.8 : 0.4, R() < 0.3 ? x(p) : -1); }
+      } else if (q < 0.91) { const p = ball(0.075); put(i, p, WHITE, 1); }
+      else { const k = i % 4, t = R(), a = t * TAU, r = 0.2 + k * 0.17; put(i, near([Math.cos(a) * r * 0.35, Math.sin(a) * r, Math.cos(a) * r], 0.012), spectrum(t), 0.75 - k * 0.13, t); }
+    }
+  },
+  // The partnership: a quantum computer, signals running down its wiring to the qubits.
+  qubit(n, put) {
+    const Y = [1.12, 0.62, 0.17, -0.23, -0.57], W = [0.98, 0.84, 0.69, 0.54, 0.41];
+    for (let i = 0; i < n; i++) {
+      const q = R();
+      if (q < 0.42) { // gold plates
+        const k = i % 5, a = R() * TAU, e = R(), r = e < 0.6 ? W[k] : W[k] * Math.sqrt(R()); put(i, [Math.cos(a) * r, Y[k] + (e < 0.6 ? (R() - 0.5) * 0.06 : 0.03 * (R() < 0.5 ? -1 : 1)), Math.sin(a) * r], mix(AMBER, SUN, R()), e < 0.6 ? 0.85 : 0.32);
+      } else if (q < 0.55) { const k = i % 4, a = (Math.floor(R() * 6) / 6) * TAU + 0.3, r = W[k + 1] * 0.9, t = R(); put(i, near([Math.cos(a) * r, Y[k] + (Y[k + 1] - Y[k]) * t, Math.sin(a) * r], 0.025), mix(SUN, WHITE, 0.4), 0.7); }
+      else if (q < 0.78) { // looped wires between the plates
+        const k = i % 4, m = Math.floor(R() * 12), t = R(), a = (m / 12) * TAU, r = W[k + 1] * (0.5 + 0.2 * (m % 2)) + 0.13 * Math.sin(t * Math.PI) + 0.045 * Math.sin(t * TAU * 2);
+        put(i, near([Math.cos(a) * r, Y[k] + (Y[k + 1] - Y[k]) * t + 0.05 * Math.sin(t * TAU * 2), Math.sin(a) * r], 0.008), m % 3 ? SKY : WHITE, 0.75, (k + t) / 4);
+      } else if (q < 0.86) { const p = onBox([0, -0.86, 0], [0.17, 0.22, 0.17], 0.8); put(i, p, mix(SUN, WHITE, 0.3), 0.8); }
+      else if (q < 0.9) { const j = i % 9, s = onSphere(); put(i, [((j % 3) - 1) * 0.11 + s[0] * 0.035, -0.86 + (Math.floor(j / 3) - 1) * 0.13 + s[1] * 0.035, 0.19 + s[2] * 0.035], SKY, 1); }
+      else { const k = i % 3, t = R(), a = t * TAU, r = 0.42 + k * 0.09, tl = [0.35, 1.25, -0.75][k]; put(i, near([Math.cos(a) * r, -0.86 + Math.sin(a) * r * Math.sin(tl), Math.sin(a) * r * Math.cos(tl)], 0.01), [SKY, GREEN, RED][k], 0.85, t); }
+    }
+  },
+  // Talent: people around a tree they feed. Its roots are circuits and its crown holds every petal colour.
+  tree(n, put) {
+    // Boughs curve from the top of the trunk to clusters of leaves spread evenly over a dome.
+    const trunk = (t: number): P => [0.05 * Math.sin(t * 4), -0.95 + t * 0.85, 0], h = (y: number) => (y + 0.95) / 2.2;
+    const tip = Array.from({ length: 44 }, (_, k): P => { const y = 1 - ((k + 0.5) / 44) * 1.35, a = k * 2.39996, r = Math.sqrt(1 - y * y); return [Math.cos(a) * r * 0.98, 0.42 + y * 0.72, Math.sin(a) * r * 0.98]; });
+    const bough = (k: number, t: number): P => { const o = trunk(0.72 + (k % 5) * 0.07), c = tip[k], u = t * t; return [o[0] + (c[0] - o[0]) * (t * 0.45 + u * 0.55), o[1] + (c[1] - o[1]) * (t * 1.25 - u * 0.25), o[2] + (c[2] - o[2]) * (t * 0.45 + u * 0.55)]; };
+    for (let i = 0; i < n; i++) {
+      const q = R();
+      if (q < 0.1) { const t = R(), a = R() * TAU, r = 0.1 + 0.07 * (1 - t) ** 3, c = trunk(t); put(i, [c[0] + Math.cos(a) * r, c[1], Math.sin(a) * r], mix(AMBER, SUN, R() * 0.5), 0.75, R() < 0.6 ? h(c[1]) : -1); }
+      else if (q < 0.26) { const t = R(), p = near(bough(i % 44, t), 0.05 * (1 - t) + 0.012); put(i, p, mix(AMBER, GREEN, t), 0.75, h(p[1])); }
+      else if (q < 0.7) { const k = i % 44, c = tip[k], b = ball(0.19); put(i, [c[0] + b[0], c[1] + b[1], c[2] + b[2]], k % 3 ? mix(GREEN, WHITE, R() * 0.25) : spectrum(((k * 0.37) % 1)), k % 3 ? 0.5 : 0.75); }
+      else if (q < 0.84) { // roots: straight runs with square turns, ending in nodes
+        const k = i % 14, a = (k / 14) * TAU, R1 = 0.45 + (k % 3) * 0.12, t = R(), bend = (k % 2 ? 1 : -1) * 0.22; let r = t * 2 * R1, s = 0;
+        if (t > 0.5) { s = Math.min(1, (t - 0.5) * 5) * bend; r = R1 + Math.max(0, t - 0.7) * 1.6; }
+        put(i, near([Math.cos(a) * r - Math.sin(a) * s, -0.97, Math.sin(a) * r + Math.cos(a) * s], t > 0.97 ? 0.08 : 0.014), k % 2 ? SKY : SUN, 0.8, 1 - t);
+      } else { const a = ((i % 6) / 6) * TAU + 0.4, p = onPerson(); put(i, [Math.cos(a) * 0.98 + p[0] * 0.75, -0.96 + p[1] * 0.75, Math.sin(a) * 0.98 + p[2] * 0.75], spectrum((i % 6) / 5), 0.75); }
+    }
+  },
+  // Research Program: a robotic arm holding up the atom it is building.
+  arm(n, put) {
+    const J: P[] = [[-0.62, -1.0, 0], [-0.62, -0.5, 0], [-0.98, 0.5, 0], [0.2, 1.02, 0], [0.48, 0.62, 0]], C: P = [0.62, -0.12, 0], width = [0.17, 0.14, 0.11, 0.075];
+    for (let i = 0; i < n; i++) {
+      const q = R();
+      if (q < 0.4) { const k = [1, 1, 2, 2, 0, 3][i % 6], g = R(), t = g < 0.3 ? (R() < 0.5 ? 0.1 : 0.9) : R(), w = width[k]; put(i, g < 0.8 ? onLimb(J[k], J[k + 1], w, w * 0.82, t) : near(mix(J[k], J[k + 1], t), 0.03), g < 0.3 ? WHITE : g < 0.8 ? SKY : SUN, g < 0.8 ? 0.6 : 1, g < 0.8 ? -1 : (k + t) / 4); }
+      else if (q < 0.54) { const c = J[1 + (i % 3)], a = R() * TAU, z = R() < 0.5 ? -1 : 1, r = [0.24, 0.2, 0.15][i % 3] * (R() < 0.6 ? 1 : 0.5); put(i, [c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r, z * 0.17], mix(AMBER, SUN, 0.5), 0.8); }
+      else if (q < 0.62) { const a = R() * TAU, k = Math.floor(R() * 3), r = 0.46 - k * 0.09; put(i, [-0.62 + Math.cos(a) * r, -1.22 + k * 0.1, Math.sin(a) * r], SKY, 0.65); }
+      else if (q < 0.69) { const s = i % 2 ? 1 : -1, t = R(), a: P = [0.5, 0.58, 0], m: P = [0.56 + s * 0.24, 0.42, 0], e: P = [0.6 + s * 0.14, 0.16, 0]; put(i, t < 0.45 ? onLimb(a, m, 0.04, 0.035) : onLimb(m, e, 0.035, 0.025), WHITE, 0.8); }
+      else if (q < 0.79) { const j = i % 7, a = j * 2.4, c: P = j ? [Math.cos(a) * 0.09, (j / 3.5 - 1) * 0.09, Math.sin(a) * 0.09] : [0, 0, 0], s = onSphere(); put(i, [C[0] + c[0] + s[0] * 0.065, C[1] + c[1] + s[1] * 0.065, C[2] + c[2] + s[2] * 0.065], j % 2 ? RED : SUN, 0.95); }
+      else if (q < 0.95) { const k = i % 3, t = R(), a = t * TAU, x = Math.cos(a) * 0.62, y = Math.sin(a) * 0.2, o = (k / 3) * Math.PI + 0.3, e = Math.sin(a) * 0.52, node = R() < 0.2; const b = node ? ball(0.05) : [0, 0, 0]; const u = node ? k * 2.1 : a, X = node ? Math.cos(u) * 0.62 : x, V2 = node ? Math.sin(u) * 0.2 : y, Z = node ? Math.sin(u) * 0.52 : e; put(i, [C[0] + X * Math.cos(o) - V2 * Math.sin(o) + b[0], C[1] + X * Math.sin(o) + V2 * Math.cos(o) + b[1], Z + b[2]], [GREEN, SKY, AMBER][k], 0.9, node ? -1 : t); }
+      else { const k = Math.floor(R() * 9), t = R() * 2 - 1, g = -1 + k * 0.25; put(i, R() < 0.5 ? [t * 1.3, -1.24, g] : [g * 1.3, -1.24, t], SKY, 0.4); }
+    }
+  },
+  // Internship: a rocket leaving the pad.
+  launch(n, put) {
+    const lean = 0.42, tilt = (p: P): P => [p[0] * Math.cos(lean) + p[1] * Math.sin(lean), p[1] * Math.cos(lean) - p[0] * Math.sin(lean), p[2]];
+    const wide = (y: number) => (y > 0.35 ? 0.27 * Math.sqrt(Math.max(0, 1 - ((y - 0.35) / 0.85) ** 1.7)) : 0.27 - 0.075 * ((0.35 - y) / 0.8) ** 2);
+    for (let i = 0; i < n; i++) {
+      const q = R();
+      if (q < 0.4) { const g = R(), y = g < 0.35 ? [-0.44, -0.3, 0.32, 0.72][i % 4] : -0.45 + R() * 1.65, a = g > 0.7 ? (Math.floor(R() * 10) / 10) * TAU : R() * TAU, r = wide(y); put(i, tilt([Math.cos(a) * r, y, Math.sin(a) * r]), y > 0.72 ? RED : mix(WHITE, SKY, 0.15), g < 0.35 || g > 0.7 ? 0.85 : 0.38); }
+      else if (q < 0.47) { const a = R() * TAU, r = R() < 0.7 ? 0.125 : Math.sqrt(R()) * 0.1; put(i, tilt([Math.cos(a) * r, 0.3 + Math.sin(a) * r, 0.27]), r > 0.11 ? SUN : SKY, 1); }
+      else if (q < 0.59) { const k = i % 3, a = (k / 3) * TAU + 0.5, u = R(), v = R(), e = R() < 0.5, r = 0.2 + (e ? 1 : u) * 0.3, y = -0.05 - (e ? 1 : u) * 0.42 - v * 0.24 * (e ? 1 : 1 - u * 0.3); put(i, tilt([Math.cos(a) * r, y, Math.sin(a) * r]), mix(RED, AMBER, u), e ? 0.9 : 0.55); }
+      else if (q < 0.84) { const t = R() ** 0.8, a = R() * TAU, r = Math.sqrt(R()) * (0.11 + 0.3 * t) * (1 - 0.35 * t); put(i, tilt([Math.cos(a) * r, -0.5 - t * 1.15, Math.sin(a) * r]), t < 0.25 ? mix(WHITE, SUN, t * 4) : mix(SUN, RED, (t - 0.25) / 0.75), 1 - t * 0.55, t); }
+      else if (q < 0.93) { const k = i % 2, t = R(), a = t * TAU, r = 1.05 + k * 0.25, y = Math.sin(a) * r; put(i, near([Math.cos(a) * r, 0.05 + y * (k ? 0.34 : -0.2), y * 0.9], 0.014), spectrum(Math.abs(t * 2 - 1)), 0.75, t); }
+      else { const s = onSphere(), r = 1.1 + R() * 0.45; put(i, [s[0] * r, s[1] * r, s[2] * r], WHITE, 0.6); }
+    }
+  },
+  // Chapter: Malaysia, with a light over Kuala Lumpur.
+  malaysia(n, put) {
+    const at = (lon: number, lat: number, y = 0): P => [(lon - 109.4) * 0.142, y, -(lat - 4.05) * 0.142], KL = at(101.69, 3.14);
+    const edge = MALAYSIA.flatMap((r) => Array.from({ length: r.length / 2 }, (_, k) => { const j = (k * 2 + 2) % r.length; return [r[k * 2] / 100, r[k * 2 + 1] / 100, r[j] / 100, r[j + 1] / 100]; }));
+    const long = edge.map(([a, b, c, d]) => Math.hypot(c - a, d - b)), sum = long.reduce((a, b) => a + b, 0);
+    const inside = (x: number, y: number) => edge.reduce((c, [a, b, d, e]) => ((b > y) !== (e > y) && x < ((d - a) * (y - b)) / (e - b) + a ? !c : c), false);
+    const land: [number, number][] = []; for (let x = 99.6; x < 119.4; x += 0.17) for (let y = 0.8; y < 7.5; y += 0.17) if (inside(x, y)) land.push([x, y]);
+    for (let i = 0; i < n; i++) {
+      const q = R();
+      if (q < 0.4) { let r = R() * sum, k = 0; while (r > long[k] && k < edge.length - 1) r -= long[k++]; const [a, b, c, d] = edge[k], t = r / (long[k] || 1), deep = R() < 0.3; put(i, near(at(a + (c - a) * t, b + (d - b) * t, deep ? -R() * 0.16 : 0), 0.008), deep ? RED : mix(SUN, WHITE, 0.25), deep ? 0.5 : 0.95); }
+      else if (q < 0.7) { const [x, y] = land[Math.floor(R() * land.length)]; put(i, at(x, y), mix(SUN, AMBER, Math.min(1, Math.hypot(x - 101.69, y - 3.14) / 14)), 0.5); }
+      else if (q < 0.79) { const t = R(), r = 0.022 * (1 - t); put(i, [KL[0] + (R() - 0.5) * r * 2, t * 0.85, KL[2] + (R() - 0.5) * r * 2], mix(WHITE, SKY, t), 1, t); }
+      else if (q < 0.82) { const b = ball(0.07); put(i, [KL[0] + b[0], 0.88 + b[1], KL[2] + b[2]], WHITE, 1); }
+      else if (q < 0.88) { const b = i % 2 ? at(110.34, 1.55) : at(116.07, 5.98), t = R(); put(i, near([KL[0] + (b[0] - KL[0]) * t, Math.sin(t * Math.PI) * (i % 2 ? 0.34 : 0.55), KL[2] + (b[2] - KL[2]) * t], 0.01), mix(SKY, SUN, t), 0.85, t); }
+      else if (q < 0.96) { const k = i % 6, a = R() * TAU, r = 0.12 + k * 0.11; put(i, [KL[0] + Math.cos(a) * r, 0.015, KL[2] + Math.sin(a) * r], mix(SKY, WHITE, 0.2), 0.95 - k * 0.12, 1 - k / 6); }
+      else { const [x, y] = land[Math.floor(R() * land.length)], p = at(x, y, R() * 0.75); put(i, p, spectrum(R()), 0.6, p[1]); }
     }
   },
   // Home: an AI mind. Points sit on the joints of the mesh and network drawn by the engine.

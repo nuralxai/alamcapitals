@@ -72,6 +72,13 @@ Object.assign(SCENES, {
   summit: service("summit", 0.92, false, [0.05, 0.28, 0.08], (t) => [0.32 + Math.sin(t * 0.3) * 0.06, t * 0.16]),
   group: service("group", 0.95, true, [0.04, 0.14, 0.46], (t) => [0.42 + Math.sin(t * 0.25) * 0.1, t * 0.26]),
   gem: service("gem", 0.95, false, [0.34, 0.12, 0.03], (t) => [0.22 + Math.sin(t * 0.3) * 0.1, t * 0.3]),
+  // Research.
+  reach: { shape: "reach", at: (w, h, wide) => (wide ? [0.765, 0.52, Math.min(w * 0.135, h * 0.31)] : [0.5, 0.29, Math.min(w * 0.275, h * 0.155)]), rot: (t) => [Math.sin(t * 0.33) * 0.12, Math.sin(t * 0.27) * 0.3], gain: 1.45, glow: [0.73, 0.5, 0.95] },
+  qubit: service("qubit", 0.98, false, [0.34, 0.2, 0.0], (t) => [0.24 + Math.sin(t * 0.3) * 0.07, t * 0.24]),
+  tree: service("tree", 0.98, true, [0.05, 0.28, 0.08], (t) => [0.2 + Math.sin(t * 0.25) * 0.05, t * 0.18]),
+  arm: service("arm", 0.95, false, [0.03, 0.16, 0.5], rock(0.5, 0.4, 0.14)),
+  launch: service("launch", 0.92, true, [0.36, 0.16, 0.0], rock(0.35, 0.5, 0.08)),
+  malaysia: service("malaysia", 1, false, [0.42, 0.03, 0.03], rock(0.2, 0.35, 0.78), 1.45),
 } satisfies Record<string, Scene>);
 
 const PV = `#version 300 es
