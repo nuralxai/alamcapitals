@@ -3,10 +3,12 @@ import { contact, site } from "@/lib/content";
 import Hero from "@/components/Hero";
 import { TowerDay } from "@/components/TowerLights";
 import { WhatsAppCta } from "@/components/WhatsApp";
+import JsonLd from "@/components/JsonLd";
 import Words from "@/components/Words";
+import { faq, pageGraphs } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Contact Us",
+  title: { absolute: "Contact ALAM CAPITALS | Kuala Lumpur Headquarters and WhatsApp" },
   description: "Contact ALAM CAPITALS LIMITED in Kuala Lumpur about business enquiries, technology partnerships, or investment and strategic collaboration.",
   alternates: { canonical: "/contact-us" },
 };
@@ -14,6 +16,7 @@ export const metadata: Metadata = {
 export default function Contact() {
   return (
     <>
+      <JsonLd data={pageGraphs.contact} />
       <Hero scene="signal" title={contact.h1}>
         <p>{contact.intro}</p>
         <div className="actions"><WhatsAppCta /></div>
@@ -42,6 +45,14 @@ export default function Contact() {
                 <WhatsAppCta about={p.about} plain />
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+      <section className="scene faq" data-scene="network" aria-labelledby="faq">
+        <div className="container">
+          <h2 id="faq"><Words text="Common questions" /></h2>
+          <div className="faq-list">
+            {faq.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
           </div>
         </div>
       </section>

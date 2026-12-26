@@ -5,6 +5,8 @@ import Glyph from "@/components/Glyphs";
 import Hero from "@/components/Hero";
 import IndustryArt from "@/components/IndustryArt";
 import { WhatsAppCta } from "@/components/WhatsApp";
+import JsonLd from "@/components/JsonLd";
+import { pageGraphs } from "@/lib/seo";
 import Words from "@/components/Words";
 import { home, site } from "@/lib/content";
 
@@ -17,6 +19,7 @@ export default function Home() {
   let from = 0;
   return (
     <>
+      <JsonLd data={pageGraphs.home} />
       <Hero scene="lotus" title={home.h1} full>
         <p className="strap">{site.strapline}</p>
         <p>{home.intro[0]}</p>

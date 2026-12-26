@@ -3,11 +3,13 @@ import type { CSSProperties, ReactNode } from "react";
 import Hero from "@/components/Hero";
 import Lotus from "@/components/Lotus";
 import { WhatsAppCta } from "@/components/WhatsApp";
+import JsonLd from "@/components/JsonLd";
+import { pageGraphs } from "@/lib/seo";
 import Words from "@/components/Words";
 import { about } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "About Us",
+  title: { absolute: "About ALAM CAPITALS: Vision, Group Companies, Global Presence" },
   description: "ALAM CAPITALS LIMITED is a technology and strategic investment company in Kuala Lumpur, with group companies and delivery in the UK and India.",
   alternates: { canonical: "/about-us" },
 };
@@ -36,6 +38,7 @@ export default function About() {
   const [, lead, ...rest] = about.intro;
   return (
     <div data-mark>
+      <JsonLd data={pageGraphs.about} />
       <Hero scene="globe" title={about.h1}><p>{about.intro[0]}</p></Hero>
       <Act scene="skyline" colour="#feed2b">
         <p className="opening"><Words text={lead} /></p>

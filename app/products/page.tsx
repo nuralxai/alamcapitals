@@ -3,11 +3,13 @@ import type { CSSProperties } from "react";
 import Hero from "@/components/Hero";
 import ProductArt from "@/components/ProductArt";
 import { WhatsAppCta } from "@/components/WhatsApp";
+import JsonLd from "@/components/JsonLd";
+import { pageGraphs } from "@/lib/seo";
 import Words from "@/components/Words";
 import { products, productsPage, type ProductCode } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Products",
+  title: { absolute: "AI Products: iQAudi, tracle.ai, Video Analytics | ALAM CAPITALS" },
   description: "AI products: tracle.ai recruitment, iQAudi cyber security and audit, dengue early identification research, video analytics and software testing.",
   alternates: { canonical: "/products" },
 };
@@ -25,6 +27,7 @@ const tone = (c: string) => ({ "--c": c }) as CSSProperties;
 export default function Products() {
   return (
     <div data-mark>
+      <JsonLd data={pageGraphs.products} />
       <Hero scene="network" title={productsPage.h1}>
         <p>{productsPage.intro}</p>
         <nav aria-label="Products">

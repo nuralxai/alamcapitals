@@ -12,6 +12,11 @@ export default function Motion() {
     import("@/lib/motion/engine").then(({ start }) => { if (!gone) engine.current = start(); }).catch(() => { /* the site reads fully without it */ });
     return () => { gone = true; engine.current?.destroy(); engine.current = null; };
   }, []);
+  useEffect(() => { // animated tab icon: the lotus blooms
+    let stop = () => {}, gone = false;
+    import("@/lib/motion/favicon").then(({ startFavicon }) => { if (!gone) stop = startFavicon(); }).catch(() => { /* the static icon stays */ });
+    return () => { gone = true; stop(); };
+  }, []);
   useEffect(() => { const t = requestAnimationFrame(() => engine.current?.refresh()); return () => cancelAnimationFrame(t); }, [path]);
   return <canvas data-field aria-hidden="true" />;
 }
