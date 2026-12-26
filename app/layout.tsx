@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   authors: [{ name: site.name, url: site.origin }], creator: site.name, publisher: site.name, category: "technology",
   formatDetection: { telephone: false, email: false, address: false },
-  icons: { icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon-192.png", sizes: "192x192", type: "image/png" }], apple: "/apple-icon.png" },
+  icons: { icon: [{ url: "/favicon.ico?v=2", sizes: "48x48" }, { url: "/icon.svg?v=2", type: "image/svg+xml" }, { url: "/icon-192.png?v=2", sizes: "192x192", type: "image/png" }], apple: "/apple-icon.png?v=2" },
   robots: process.env.NOINDEX === "1" ? { index: false, follow: false } : undefined,
 };
 export const viewport: Viewport = { themeColor: "#04170c" };
