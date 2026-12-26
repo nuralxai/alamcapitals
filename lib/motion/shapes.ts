@@ -5,7 +5,7 @@ import { LINES, TOP } from "@/lib/tower";
 import { LAND } from "./land";
 import { mind, petal, skinTone } from "./mind";
 
-export type ShapeName = "lotus" | "wave" | "helix" | "network" | "globe" | "signal" | ServiceShape;
+export type ShapeName = "lotus" | "wave" | "helix" | "network" | "globe" | "hubs" | "signal" | ServiceShape;
 export type ServiceShape = "cloud" | "brain" | "code" | "shield" | "plan" | "links" | "orbits"
   | "crowd" | "vault" | "vitals" | "vision" | "suite"
   | "skyline" | "eye" | "summit" | "group" | "gem" | "mind";
@@ -17,6 +17,15 @@ const LEAF = rgb("#9fdc8f");
 export function spectrum(t: number): P {
   const x = Math.min(0.9999, Math.max(0, t)) * (SPECTRUM.length - 1), i = Math.floor(x), f = x - i;
   return SPECTRUM[i].map((c, k) => c + (SPECTRUM[i + 1][k] - c) * f) as P;
+}
+
+/** The three offices: latitude, longitude and colour, in the order of `about.regions`. */
+export const HUBS: [number, number, string][] = [[3.1, 101.7, "#fdf032"], [51.5, -0.1, "#4a93ff"], [17, 79, "#ff9f1a"]];
+/** A point at t (0 to 1) on the raised path of light from hub a to hub b. */
+export function route(a: number, b: number, t: number): P {
+  const A = sph(HUBS[a][0], HUBS[a][1]), B = sph(HUBS[b][0], HUBS[b][1]), w = Math.acos(A[0] * B[0] + A[1] * B[1] + A[2] * B[2]);
+  const h = 1 + Math.sin(t * Math.PI) * w * 0.24, f = Math.sin((1 - t) * w) / Math.sin(w), g = Math.sin(t * w) / Math.sin(w);
+  return A.map((c, k) => (c * f + B[k] * g) * h) as P;
 }
 
 /** Logo pixels to model units; the origin is where the petals meet. */
@@ -367,19 +376,41 @@ export function build(name: ShapeName, n: number): Float32Array {
     }
   } else if (name === "globe") {
     const bin = atob(LAND), land = bin.length / 2;
-    const hubs: [number, number, string][] = [[3.1, 101.7, "#fdf032"], [51.5, -0.1, "#4a93ff"], [17, 79, "#ff9f1a"]];
     const arcs: [number, number][] = [[0, 1], [0, 2], [2, 1]];
     for (let i = 0; i < n; i++) {
       const q = R();
       if (q < 0.68) {
         const k = Math.floor(R() * land), la = bin.charCodeAt(k * 2) - 90, lo = bin.charCodeAt(k * 2 + 1) * 1.5 - 180;
         put(i, sph(la + (R() - 0.5) * 0.7, lo + (R() - 0.5) * 0.7), LEAF, 0.55);
-      } else if (q < 0.78) { const h = hubs[i % 3], a = R() * TAU, r = R() < 0.6 ? Math.sqrt(R()) * 1.6 : 4.5; put(i, sph(h[0] + Math.cos(a) * r, h[1] + (Math.sin(a) * r) / Math.cos((h[0] * Math.PI) / 180), 1.012), rgb(h[2]), 1); }
+      } else if (q < 0.78) { const h = HUBS[i % 3], a = R() * TAU, r = R() < 0.6 ? Math.sqrt(R()) * 1.6 : 4.5; put(i, sph(h[0] + Math.cos(a) * r, h[1] + (Math.sin(a) * r) / Math.cos((h[0] * Math.PI) / 180), 1.012), rgb(h[2]), 1); }
       else if (q < 0.93) {
-        const [a, b] = arcs[i % 3], A = sph(hubs[a][0], hubs[a][1]), B = sph(hubs[b][0], hubs[b][1]), t = R();
-        const w = Math.acos(A[0] * B[0] + A[1] * B[1] + A[2] * B[2]), h = 1 + Math.sin(t * Math.PI) * w * 0.24;
-        const f = Math.sin((1 - t) * w) / Math.sin(w), g = Math.sin(t * w) / Math.sin(w), ca = rgb(hubs[a][2]), cb = rgb(hubs[b][2]);
-        put(i, A.map((c, k) => (c * f + B[k] * g) * h) as P, ca.map((c, k) => c + (cb[k] - c) * t) as P, 0.8, t);
+        const [a, b] = arcs[i % 3], t = R(), ca = rgb(HUBS[a][2]), cb = rgb(HUBS[b][2]);
+        put(i, route(a, b, t), ca.map((c, k) => c + (cb[k] - c) * t) as P, 0.8, t);
+      } else { const a = R() * TAU, r = 1.35 + R() * 0.5; put(i, [Math.cos(a) * r, (R() - 0.5) * 0.05, Math.sin(a) * r], spectrum(a / TAU), 0.35); }
+    }
+  } else if (name === "hubs") {
+    // The globe seen close up: most light on the side the tour visits, each office's land in its own colour under a beam.
+    const bin = atob(LAND), reach = [7, 5, 10], legs: [number, number][] = [[0, 1], [1, 2], [0, 2]], tints = HUBS.map((h) => rgb(h[2]));
+    const land: [number, number][] = [], near: [number, number][] = [];
+    for (let k = 0; k < bin.length; k += 2) {
+      const d: [number, number] = [bin.charCodeAt(k) - 90, bin.charCodeAt(k + 1) * 1.5 - 180]; land.push(d);
+      if (d[0] > -38 && d[0] < 72 && d[1] > -25 && d[1] < 150) near.push(d);
+    }
+    for (let i = 0; i < n; i++) {
+      const q = R();
+      if (q < 0.74) {
+        const from = q < 0.58 ? near : land, d = from[Math.floor(R() * from.length)], la = d[0] + (R() - 0.5) * 1.6, lo = d[1] + (R() - 0.5) * 1.3;
+        let c = LEAF, k = 0.6;
+        HUBS.forEach((h, j) => {
+          const g = Math.exp(-(((la - h[0]) ** 2 + ((lo - h[1]) * Math.cos((la * Math.PI) / 180)) ** 2) / reach[j] ** 2));
+          c = c.map((v, m) => v + (tints[j][m] - v) * g) as P; k += g * 0.45;
+        });
+        put(i, sph(la, lo), c, k);
+      } else if (q < 0.84) {
+        const j = i % 3, h = HUBS[j], a = R() * TAU, beam = R() < 0.4, r = beam ? 0.12 : [1.1, 2.6, 4.4][Math.floor(R() * 3)];
+        put(i, sph(h[0] + Math.cos(a) * r, h[1] + (Math.sin(a) * r) / Math.cos((h[0] * Math.PI) / 180), beam ? 1 + R() ** 1.6 * 0.2 : 1.006), tints[j], beam ? 0.9 : 0.75);
+      } else if (q < 0.97) {
+        const [a, b] = legs[i % 3], t = R(); put(i, route(a, b, t), tints[a].map((c, k) => c + (tints[b][k] - c) * t) as P, 0.85, t);
       } else { const a = R() * TAU, r = 1.35 + R() * 0.5; put(i, [Math.cos(a) * r, (R() - 0.5) * 0.05, Math.sin(a) * r], spectrum(a / TAU), 0.35); }
     }
   } else {

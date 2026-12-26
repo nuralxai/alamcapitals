@@ -56,17 +56,21 @@ export default function About() {
           ))}</tbody>
         </table>
       </Act>
-      <section className="scene presence" data-scene="globe-wide" aria-labelledby="presence">
-        <div className="container">
+      <section className="scene presence" data-scene="presence" data-tour aria-labelledby="presence">
+        <div className="container stage">
           <h2 id="presence"><Words text="Our Global Presence" /></h2>
-          <div className="regions">
+          <div className="stops">
             {about.regions.map((r) => (
-              <article key={r.country} data-tilt>
+              <article key={r.country}>
                 <p className="country">{r.country}</p>
                 <h3>{r.role}</h3>
                 <p>{r.text}</p>
               </article>
             ))}
+          </div>
+          <div className="hubs" aria-hidden="true">
+            {about.regions.map((r) => <span key={r.country} className="hub" data-hub><span>{r.country}</span></span>)}
+            <span className="comet" data-comet />
           </div>
         </div>
       </section>

@@ -6,13 +6,15 @@
 //   <section data-scene="lotus">   a see-through section and the scene it shows
 //   <… data-mark>                scenes inside show a faint, breathing logo behind their own form
 //   <… data-progress>              receives --p, 0 to 1, as it crosses the viewport
+//   <section data-tour>         turns the globe from office to office (see tour.ts)
 //   <ul data-charge>               pointing at an item pulses the scene's form
 //   <nav data-spy>                 its #links get class "on" for the section in view
 //   <button data-motion-toggle>    pauses or resumes all motion
 import { Horizon } from "./horizon";
 import { LINE_FRAG, LINE_STRIDE, LINE_VERT, mindLines } from "./mind";
+import { project, tour } from "./tour";
 import { Tower } from "./tower";
-import { build, lotusMesh, MESH_STRIDE, type ShapeName, type ServiceShape } from "./shapes";
+import { build, lotusMesh, MESH_STRIDE, sph, type ShapeName, type ServiceShape } from "./shapes";
 
 type Scene = {
   shape: ShapeName;
@@ -20,6 +22,8 @@ type Scene = {
   at: (w: number, h: number, wide: boolean) => [number, number, number];
   rot: (t: number) => [number, number];
   mesh?: number; net?: number; wave?: number; signal?: number; globe?: number; gain?: number;
+  /** 1: `at` is where the tour's focus sits, not the centre of the globe. */
+  tour?: number;
   /** Colour of the light behind a service, and how much it takes over the aurora. */
   tint?: [number, number, number, number];
   /** Aurora position and strength. */
@@ -38,7 +42,7 @@ const SCENES: Record<string, Scene> = {
   strands: { shape: "helix", at: (w, h, wide) => [0.5, 0.56, wide ? w * 0.27 : w * 0.42], rot: (t) => [t * 0.22, Math.sin(t * 0.13) * 0.16], gain: 1.5, glow: [0.5, 0.6, 0.9] },
   network: { shape: "network", at: right(0.95), rot: (t) => [Math.sin(t * 0.2) * 0.25, 0.5 + Math.sin(t * 0.23) * 0.5], gain: 1.4, glow: [0.75, 0.45, 0.8] },
   globe: { shape: "globe", at: right(1.05), rot: (t) => [0.32, -1.25 + Math.sin(t * 0.18) * 0.2], globe: 1, gain: 1.5, glow: [0.72, 0.5, 0.8] },
-  "globe-wide": { shape: "globe", at: (w, h, wide) => (wide ? [0.67, 0.5, Math.min(w * 0.25, h * 0.38)] : [0.5, 0.4, Math.min(w * 0.38, h * 0.2)]), rot: (t) => [0.36, -1.25 + Math.sin(t * 0.18) * 0.18], globe: 1, gain: 1.5, glow: [0.67, 0.5, 0.9] },
+  presence: { shape: "hubs", at: (w, h, wide) => tour.at(w, h, wide), rot: (t) => tour.rot(t), globe: 1, tour: 1, gain: 1.5, glow: [0.67, 0.5, 0.9] },
   signal: { shape: "signal", at: (w, h, wide) => (wide ? [0.77, 0.52, Math.min(w * 0.095, h * 0.2)] : [0.5, 0.26, w * 0.16]), rot: (t) => [0.75, t * 0.08], signal: 1, gain: 1.3, glow: [0.72, 0.5, 0.8] },
 };
 
@@ -179,6 +183,7 @@ export function start(): Engine {
       const r = e.getBoundingClientRect(); if (r.bottom < -h || r.top > h * 2) continue;
       e.style.setProperty("--p", paused ? "1" : Math.max(0, Math.min(1, (h * 0.55 - r.top) / Math.max(1, r.height - h * 0.6))).toFixed(4));
     }
+    tour.read(paused || !gl);
     let best = 0; shown = null; heroOut = 0; marked = false;
     for (const e of scenes) {
       const r = e.getBoundingClientRect(), v = Math.min(h, r.bottom) - Math.max(0, r.top);
@@ -186,7 +191,7 @@ export function start(): Engine {
     }
     // Between services the light dims, so it never competes with the text passing over it.
     dim = 1;
-    const net = shown && SCENES[shown].net && innerWidth < 1000; // on phones the mind stands above its text
+    const net = shown && (SCENES[shown].net || (SCENES[shown].tour && !tour.live)) && innerWidth < 1000; // on phones these stand above their text
     if (shown && (SCENES[shown].tint || net)) {
       const e = scenes.find((x) => x.dataset.scene === shown)!, r = e.getBoundingClientRect();
       const top = "progress" in e.dataset ? Math.max(r.top, Math.min(0, r.bottom - h)) : r.top; // pinned text does not pass over it
@@ -230,7 +235,7 @@ export function start(): Engine {
   function collect() {
     collectTowers(); collectPrisms();
     const all = (q: string) => [...document.querySelectorAll<HTMLElement>(q)].filter(visible);
-    scenes = all("[data-scene]"); progress = all("[data-progress]");
+    tour.el = document.querySelector("[data-tour]"); scenes = all("[data-scene]"); progress = all("[data-progress]");
     spies = all("[data-spy] a[href^='#']").flatMap((a) => { const to = document.getElementById(a.getAttribute("href")!.slice(1)); return to ? [{ a, to }] : []; });
     syncToggle(); read(); wake();
   }
@@ -313,7 +318,7 @@ export function start(): Engine {
     const vaoB = g.createVertexArray();
 
     let name = "", morph = 1, bloom = 0;
-    const cur = { x: 0.5, y: 0.5, unit: 100, rx: 0, ry: 0, wave: 0, signal: 0, globe: 0, mesh: 0, net: 0, gain: 1, gx: 0.5, gy: 0.5, gz: 0, tr: 0, tg: 0, tb: 0, ta: 0, dim: 1, mark: 0 };
+    const cur = { x: 0.5, y: 0.5, unit: 100, rx: 0, ry: 0, wave: 0, signal: 0, globe: 0, mesh: 0, net: 0, gain: 1, gx: 0.5, gy: 0.5, gz: 0, tr: 0, tg: 0, tb: 0, ta: 0, dim: 1, mark: 0, tour: 0, la: 0, lo: 0 };
     let settled = false;
 
     function go(next: string) {
@@ -342,6 +347,7 @@ export function start(): Engine {
       mouse.x += (mouse.tx - mouse.x) * Math.min(1, dt * 10); mouse.y += (mouse.ty - mouse.y) * Math.min(1, dt * 10);
       const L = (k: keyof typeof cur, v: number) => { cur[k] += (v - cur[k]) * e; };
       L("x", ax); L("y", ay); L("unit", unit); L("rx", rx); L("ry", ry); L("wave", s.wave ?? 0); L("signal", s.signal ?? 0); L("globe", s.globe ?? 0);
+      L("tour", s.tour ?? 0); if (s.tour) { const [la, lo] = tour.focus(); L("la", la); L("lo", lo); }
       L("gain", s.gain ?? 1); L("gx", s.glow[0]); L("gy", s.glow[1]); L("gz", s.glow[2]); const tn = s.tint; if (tn) { L("tr", tn[0]); L("tg", tn[1]); L("tb", tn[2]); } L("ta", tn?.[3] ?? 0);
       cur.dim += (dim - cur.dim) * (still ? 1 : Math.min(1, dt * 7));
       if (!settled) { settled = true; cur.mesh = 0; cur.gz = still ? cur.gz : 0; }
@@ -350,7 +356,9 @@ export function start(): Engine {
       cur.mesh += ((s.mesh ?? 0) - cur.mesh) * (still ? 1 : 1 - Math.exp(-dt * (s.mesh ? 1.6 : 6)));
       cur.net += ((s.net && morph > 0.45 ? 1 : 0) - cur.net) * (still ? 1 : 1 - Math.exp(-dt * (s.net ? 1.5 : 7)));
       const leave = still ? 0 : name === "lotus" ? heroOut : 0;
-      const W = canvas.width, H = canvas.height, rot = [cur.rx + mouse.ny * 0.3, cur.ry + mouse.nx * 0.55], at = [cur.x, cur.y - leave * 0.12], un = cur.unit * dpr * (1 + leave * 0.35);
+      const W = canvas.width, H = canvas.height, rot: [number, number] = [cur.rx + mouse.ny * 0.3, cur.ry + mouse.nx * 0.55], at = [cur.x, cur.y - leave * 0.12], un = cur.unit * dpr * (1 + leave * 0.35);
+      if (cur.tour > 0.001) { const f = project(sph(cur.la, cur.lo), rot); at[0] -= (f[0] * cur.unit * cur.tour) / w; at[1] += (f[1] * cur.unit * cur.tour) / h; }
+      tour.place({ x: at[0], y: at[1], unit: cur.unit, rot, w, h }, !!s.tour && morph > 0.75);
 
       g.disable(g.BLEND); g.useProgram(B.p); g.bindVertexArray(vaoB);
       g.uniform2f(B.u.uRes, W, H); g.uniform1f(B.u.uTime, clock); g.uniform3f(B.u.uGlow, cur.gx, cur.gy, cur.gz); g.uniform4f(B.u.uTint, cur.tr, cur.tg, cur.tb, cur.ta); g.uniform4f(B.u.uOrb, at[0] * W, (1 - at[1]) * H, un * 1.03, cur.globe * morph); g.drawArrays(g.TRIANGLES, 0, 3);
@@ -382,7 +390,7 @@ export function start(): Engine {
       const pa = clock - pulseAt;
       g.uniform2f(P.u.uRes, W, H); g.uniform2fv(P.u.uAt, at); g.uniform2fv(P.u.uRot, rot); g.uniform1f(P.u.uUnit, un);
       g.uniform1f(P.u.uT, morph); g.uniform1f(P.u.uTime, clock); g.uniform1f(P.u.uWave, cur.wave); g.uniform1f(P.u.uSignal, cur.signal); g.uniform1f(P.u.uGlobe, cur.globe);
-      g.uniform1f(P.u.uDpr, dpr); g.uniform1f(P.u.uGain, cur.dim * cur.gain * Math.sqrt(N / shownN)); g.uniform2f(P.u.uMouse, still ? -9999 : mouse.x * dpr, still ? -9999 : (h - mouse.y) * dpr);
+      g.uniform1f(P.u.uDpr, dpr * (1 + 0.3 * cur.tour)); g.uniform1f(P.u.uGain, cur.dim * cur.gain * Math.sqrt(N / shownN)); g.uniform2f(P.u.uMouse, still ? -9999 : mouse.x * dpr, still ? -9999 : (h - mouse.y) * dpr);
       g.uniform2f(P.u.uPulse, pa * h * 0.9 * dpr, pa >= 0 && pa < 1.6 ? 1 - pa / 1.6 : 0); g.uniform2f(P.u.uPulseAt, pulseX * dpr, (h - pulseY) * dpr);
       g.drawArrays(g.POINTS, 0, shownN);
 
