@@ -42,6 +42,13 @@ export default function Products() {
         </nav>
         {products.map((p, i) => {
           const [scene, layout, colour] = LOOK[p.anchor];
+          const actions = (
+            <div className="actions">
+              {p.actions.map((a, k) => a.href
+                ? <a key={a.href} className={`btn${k ? " secondary" : ""}`} href={a.href} {...newTab}><span className="ext">{a.label}</span><NewTab /></a>
+                : <WhatsAppCta key={a.label} about={p.anchor} secondary={k > 0}>{a.label}</WhatsAppCta>)}
+            </div>
+          );
           return (
             <section key={p.anchor} id={p.anchor} className={`scene act prod${i % 2 ? " flip" : ""}`} data-scene={scene} aria-label={p.name} style={tone(colour)}>
               {/* Pointer shortcut over the picture. Keyboards and screen readers get the same link from the name and the button. */}
@@ -52,15 +59,13 @@ export default function Products() {
                 <h2>{p.url ? <a href={p.url} {...newTab}><Words text={p.name} /><NewTab /></a> : <Words text={p.name} />}</h2>
                 <p className="subtitle">{p.subtitle}</p>
                 {p.text.map((t) => <p key={t} className="copy">{t}</p>)}
+                {/* A product with its own website shows the link straight under its description, before the long lists. */}
+                {p.url ? actions : null}
                 <h3>{p.capsLabel}</h3>
                 <ul className={`caps ${layout}`} data-charge>{p.caps.map((c, k) => <li key={c} style={{ "--k": k } as CSSProperties}><span>{c}</span></li>)}</ul>
                 {p.audience ? (<><h3>Designed for</h3><p className="copy">{p.audience}</p></>) : null}
                 {p.qualification ? <p className="note">{p.qualification}</p> : null}
-                <div className="actions">
-                  {p.actions.map((a, k) => a.href
-                    ? <a key={a.href} className={`btn${k ? " secondary" : ""}`} href={a.href} {...newTab}><span className="ext">{a.label}</span><NewTab /></a>
-                    : <WhatsAppCta key={a.label} about={p.anchor} secondary={k > 0}>{a.label}</WhatsAppCta>)}
-                </div>
+                {p.url ? null : actions}
               </div></div>
             </section>
           );

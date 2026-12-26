@@ -101,7 +101,7 @@ export const products: {
     capsLabel: "Platform areas",
     caps: ["AI-based cyber security", "AI-based audit", "Multi-industry use", "Cyber insurance underwriting"],
     audience: "Organisations across multiple industries and cyber insurance underwriting teams.",
-    actions: [{ label: "Explore iQAudi", href: "https://www.iqaudi.com" }, { label: "Request a Demonstration" }] },
+    actions: [{ label: "Visit www.iqaudi.com", href: "https://www.iqaudi.com" }, { label: "Request a Demonstration" }] },
   { anchor: "dengue", name: "Dengue Early Identification & Management", subtitle: "AI-Assisted Mobile Healthcare", status: "In development",
     text: ["An AI-assisted mobile healthcare initiative being developed to support early identification of patients who may be at risk of dengue-related deterioration.",
       "The proposed platform combines smartphone camera analysis, physiological indicators, reported symptoms and patient history to support clinical assessment and follow-up monitoring."],
