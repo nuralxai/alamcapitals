@@ -3,11 +3,13 @@ import type { CSSProperties, ReactNode } from "react";
 import Hero from "@/components/Hero";
 import Lotus from "@/components/Lotus";
 import { WhatsAppCta } from "@/components/WhatsApp";
+import JsonLd from "@/components/JsonLd";
+import { pageGraphs } from "@/lib/seo";
 import Words from "@/components/Words";
 import { about } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "About Us",
+  title: { absolute: "About ALAM CAPITALS: Vision, Group Companies, Global Presence" },
   description: "ALAM CAPITALS LIMITED is a technology and strategic investment company in Kuala Lumpur, with group companies and delivery in the UK and India.",
   alternates: { canonical: "/about-us" },
 };
@@ -36,6 +38,7 @@ export default function About() {
   const [, lead, ...rest] = about.intro;
   return (
     <div data-mark>
+      <JsonLd data={pageGraphs.about} />
       <Hero scene="globe" title={about.h1}><p>{about.intro[0]}</p></Hero>
       <Act scene="skyline" colour="#feed2b">
         <p className="opening"><Words text={lead} /></p>
@@ -53,17 +56,21 @@ export default function About() {
           ))}</tbody>
         </table>
       </Act>
-      <section className="scene presence" data-scene="globe-wide" aria-labelledby="presence">
-        <div className="container">
+      <section className="scene presence" data-scene="presence" data-tour aria-labelledby="presence">
+        <div className="container stage">
           <h2 id="presence"><Words text="Our Global Presence" /></h2>
-          <div className="regions">
+          <div className="stops">
             {about.regions.map((r) => (
-              <article key={r.country} data-tilt>
+              <article key={r.country}>
                 <p className="country">{r.country}</p>
                 <h3>{r.role}</h3>
                 <p>{r.text}</p>
               </article>
             ))}
+          </div>
+          <div className="hubs" aria-hidden="true">
+            {about.regions.map((r) => <span key={r.country} className="hub" data-hub><span>{r.country}</span></span>)}
+            <span className="comet" data-comet />
           </div>
         </div>
       </section>

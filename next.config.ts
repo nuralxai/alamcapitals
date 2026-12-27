@@ -6,6 +6,10 @@ const csp = [
 const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  // alamcap.com (no www) goes to the one address that is indexed. Only applies if the proxy passes the Host header on.
+  async redirects() {
+    return [{ source: "/:path*", has: [{ type: "host", value: "alamcap.com" }], destination: "https://www.alamcap.com/:path*", permanent: true }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: [
       { key: "Content-Security-Policy", value: csp },

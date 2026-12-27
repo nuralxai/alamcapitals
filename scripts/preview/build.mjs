@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { chatUrl } from "../../lib/whatsapp.ts";
 const root = path.resolve(import.meta.dirname, "../.."), here = import.meta.dirname, out = process.argv[2] ?? "preview.html";
 const rd = (f) => fs.readFileSync(f, "utf8"), app = path.join(root, ".next/server/app");
-const PAGES = { home: "index", services: "services", products: "products", "about-us": "about-us", "contact-us": "contact-us" };
+const PAGES = { home: "index", "about-us": "about-us", research: "research", services: "services", products: "products", "contact-us": "contact-us" };
 const link = (h) => {
   if (!h.startsWith("/") || h.startsWith("//")) return null;
   const u = new URL(h, "http://x");
@@ -32,7 +32,7 @@ const header = clean(cut(src.home, "<header", "</header>")).replace(/ aria-curre
 fs.writeFileSync(out, `<!DOCTYPE html><html lang="en" class="${cls}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ALAM Capitals website preview</title>
 <link rel="artifact-thumbnail" href="thumb.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,${fs.readFileSync(path.join(root, "app/icon.svg")).toString("base64")}">
-<meta name="claude:search" content="Test preview of the ALAM CAPITALS LIMITED company website, with its Home, Services, Products, About Us and Contact Us pages in one page. A glowing 3D lotus made of glass petals and particles reshapes itself into a wave, strands, a network and a globe as visitors scroll and move between pages, over deep green scenes and bright petal colour fields.">
+<meta name="claude:search" content="Test preview of the ALAM CAPITALS LIMITED company website, with its Home, About Us, Research, Services, Products and Contact Us pages in one page. A glowing 3D lotus made of glass petals and particles reshapes itself into a wave, strands, a network and a globe as visitors scroll and move between pages, over deep green scenes and bright petal colour fields.">
 <style>${css}\n[hidden]{display:none!important}</style></head><body><a href="#main" class="skip">Skip to main content</a><canvas data-field aria-hidden="true"></canvas>
 ${header}<main id="main">${pages}</main>${footer}${clean(cut(src.home, '<a class="wa"', "</a>").replace(/(<\/a>)[\s\S]*/, "$1"))}${clean(rd(path.join(here, "dialogs.html")))}
 <script>{\n${rd(path.join(here, "client.js"))}\n}</script>

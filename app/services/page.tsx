@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Glyph from "@/components/Glyphs";
 import Hero from "@/components/Hero";
 import { WhatsAppCta } from "@/components/WhatsApp";
+import JsonLd from "@/components/JsonLd";
+import { pageGraphs } from "@/lib/seo";
 import Words from "@/components/Words";
 import { services, servicesPage } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "Services",
+  title: { absolute: "Services: Cloud, AI, Software and Cyber Security | ALAM CAPITALS" },
   description: "Cloud migration, AI consulting, software engineering, cyber security and SOC, program management, forward deployed engineering and managed IT services.",
   alternates: { canonical: "/services" },
 };
@@ -28,6 +30,7 @@ export default function Services() {
   );
   return (
     <div data-mark>
+      <JsonLd data={pageGraphs.services} />
       <Hero scene="helix" title={servicesPage.h1}><p>{servicesPage.intro}</p></Hero>
       <div className="acts">
         <nav className="rail" aria-label="Services on this page" data-spy>{index}</nav>

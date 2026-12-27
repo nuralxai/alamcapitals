@@ -14,9 +14,10 @@ export const site = {
     "An emerging technology company delivering cloud, artificial intelligence, software engineering and cyber security solutions from Malaysia to global markets.",
   nav: [
     { href: "/", label: "Home" },
+    { href: "/about-us", label: "About Us" },
+    { href: "/research", label: "Research" },
     { href: "/services", label: "Services" },
     { href: "/products", label: "Products" },
-    { href: "/about-us", label: "About Us" },
     { href: "/contact-us", label: "Contact Us" },
   ],
 };
@@ -83,23 +84,24 @@ export const productsPage = {
 export type Action = { label: string; href?: string; };
 
 export const products: {
-  anchor: ProductCode; name: string; subtitle: string; status?: string; text: string[];
+  /** `url`: the product's own website. Its name, picture and entry in the list at the top of the page open it. */
+  anchor: ProductCode; name: string; url?: string; subtitle: string; status?: string; text: string[];
   capsLabel: string; caps: string[]; audience?: string; qualification?: string; actions: Action[];
 }[] = [
-  { anchor: "tracle", name: "tracle.ai", subtitle: "AI-Powered Recruitment Intelligence",
+  { anchor: "tracle", name: "tracle.ai", url: "https://www.tracle.ai", subtitle: "AI-Powered Recruitment Intelligence",
     text: ["tracle.ai is an intelligent recruitment platform designed to help enterprises and recruitment agencies source, evaluate and validate candidates against specific job requirements.",
       "The platform analyses candidate profiles, professional experience and project evidence to help recruiters make informed hiring decisions."],
     capsLabel: "Key capabilities",
     caps: ["Intelligent candidate sourcing", "Job description analysis", "CV and professional profile assessment", "Candidate-to-job matching", "Technical skills evaluation", "Experience and credential validation", "AI-assisted interview preparation", "Recruitment analytics and reporting"],
     audience: "Recruitment agencies, enterprise HR departments, technology companies and talent acquisition teams.",
-    actions: [{ label: "Explore tracle.ai", href: "https://tracle.ai" }, { label: "Request a Demo" }] },
-  { anchor: "iqaudi", name: "iQAudi", subtitle: "AI-Based Cyber Security & Audit Platform",
+    actions: [{ label: "Explore tracle.ai", href: "https://www.tracle.ai" }, { label: "Request a Demo" }] },
+  { anchor: "iqaudi", name: "iQAudi", url: "https://www.iqaudi.com", subtitle: "AI-Based Cyber Security & Audit Platform",
     text: ["iQAudi is an AI-based cyber security and audit platform designed for organisations across multiple industries.",
       "The platform also supports cyber insurance underwriting, bringing cyber security and audit together with the assessment of cyber risk."],
     capsLabel: "Platform areas",
     caps: ["AI-based cyber security", "AI-based audit", "Multi-industry use", "Cyber insurance underwriting"],
     audience: "Organisations across multiple industries and cyber insurance underwriting teams.",
-    actions: [{ label: "Request a Demonstration" }] },
+    actions: [{ label: "Visit www.iqaudi.com", href: "https://www.iqaudi.com" }, { label: "Request a Demonstration" }] },
   { anchor: "dengue", name: "Dengue Early Identification & Management", subtitle: "AI-Assisted Mobile Healthcare", status: "In development",
     text: ["An AI-assisted mobile healthcare initiative being developed to support early identification of patients who may be at risk of dengue-related deterioration.",
       "The proposed platform combines smartphone camera analysis, physiological indicators, reported symptoms and patient history to support clinical assessment and follow-up monitoring."],
@@ -107,11 +109,11 @@ export const products: {
     caps: ["Smartphone camera-based health screening", "Non-contact physiological signal analysis", "AI-assisted risk assessment", "Patient monitoring and trend analysis", "Clinical decision support", "Early warning notifications for clinical review", "Healthcare provider dashboards", "Population-level health reporting"],
     qualification: "The initiative is intended to complement clinical assessments and laboratory testing, with its predictive capabilities subject to clinical validation.",
     actions: [{ label: "Explore Research Collaboration" }] },
-  { anchor: "video", name: "AI-Powered Video Analytics", subtitle: "Intelligent Security & Surveillance",
+  { anchor: "video", name: "AI-Powered Video Analytics", url: "https://airivu.ai", subtitle: "Intelligent Security & Surveillance",
     text: ["An AI-based video analytics solution designed to help organisations monitor physical environments, identify unusual activities and improve operational visibility through camera infrastructure."],
     capsLabel: "Key capabilities",
     caps: ["Real-time video analytics", "Object and activity recognition", "Workplace safety monitoring", "Automated incident notifications", "Crowd and occupancy analytics", "Centralised monitoring dashboards"],
-    actions: [{ label: "Request a Demonstration" }] },
+    actions: [{ label: "Visit airivu.ai", href: "https://airivu.ai" }, { label: "Request a Demonstration" }] },
   { anchor: "testing", name: "AI-Powered Software Testing", subtitle: "Intelligent Quality Engineering",
     text: ["An AI-assisted software testing solution designed to help development teams automate repetitive testing activities, improve test coverage and identify software defects earlier in the development lifecycle."],
     capsLabel: "Key capabilities",
@@ -144,6 +146,24 @@ export const about = {
   reasons: [
     "Combined technology and business expertise", "End-to-end project ownership", "Emerging and legacy technology capabilities",
     "Flexible global delivery models", "Security-conscious engineering", "Research and product innovation", "Long-term technology partnerships",
+  ],
+};
+
+/** The foundation's own website, linked from the Research page. */
+export const irairf = { name: "Institute of Robotics and Artificial Intelligence Research Foundation (IRAIRF)", short: "IRAIRF", url: "https://irairf.com/" };
+
+export const research = {
+  h1: "Research: IRAIRF Partnership",
+  /** "[...]" marks a link to the foundation's website. */
+  text: [
+    `ALAM CAPITALS BERHAD and the [${irairf.name}] share a vision for global emerging technology research and product development. The partnership aims to connect researchers, industry experts, universities and businesses to turn advances in areas such as artificial intelligence, robotics and quantum computing into practical products for public use. [${irairf.short}] describes research and industry collaboration as central to its work.`,
+    `Talent development is equally important to that vision. Through hands-on projects, internships, and upskilling and reskilling programmes, the partnership seeks to build a global pool of people equipped to develop and apply new technologies. Its long-term goal is to democratise technological advancement: making useful innovations and the skills to create them more accessible to communities worldwide. [${irairf.short}] lists research, upskilling and reskilling as its core priorities.`,
+  ],
+  /** The three calls to action. `anchor` is also the WhatsApp topic; `points` are words from the text above. */
+  joins: [
+    { anchor: "research-program", title: "Research Program", cta: "Register for the Research Program", points: ["Artificial intelligence", "Robotics", "Quantum computing"] },
+    { anchor: "internship", title: "Internship", cta: "Register for an Internship", points: ["Hands-on projects", "Upskilling", "Reskilling"] },
+    { anchor: "malaysia-chapter", title: "Chapter in Malaysia", cta: "Join the Chapter in Malaysia", points: ["Researchers", "Industry experts", "Universities", "Businesses"] },
   ],
 };
 

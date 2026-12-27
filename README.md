@@ -2,7 +2,7 @@
 
 Source code of the ALAM CAPITALS LIMITED website, [www.alamcap.com](https://www.alamcap.com).
 
-The site has five pages (Home, Services, Products, About Us and Contact Us) with animated scenes drawn from the ALAM logo. It is built with Next.js 16, React 19 and TypeScript, and has no database, enquiry form or tracking. WhatsApp is the only way to get in touch.
+The site has six pages (Home, About Us, Research, Services, Products and Contact Us) with animated scenes drawn from the ALAM logo. It is built with Next.js 16, React 19 and TypeScript, and has no database, enquiry form or tracking. WhatsApp is the only way to get in touch.
 
 This repository holds the source only. The live site runs on the company's own server, so pushing here does not change it.
 
@@ -40,6 +40,7 @@ Settings live in `.env`, which is never committed. `.env.example` lists them.
 - `components/`: header, footer, WhatsApp button, policies and drawings
 - `lib/logo.ts`, `components/Lotus.tsx`: the logo's shape and colours
 - `lib/motion/`: the animated scenes. `engine.ts` runs them, `shapes.ts` and `mind.ts` hold the particle shapes, and `tower.ts` and `horizon.ts` draw Merdeka 118
+- `app/cursor/`, `lib/motion/cursor.ts`: the logo mouse pointer (a CSS cursor at the end of `globals.css`) and the light that follows it
 - `lib/whatsapp.ts`: the opening message for each topic. Pages link to `/whatsapp?about=<topic>`, which forwards to the chat
 - `scripts/preview/`: builds the whole site into one HTML file, with `npm run build && node --env-file=.env scripts/preview/build.mjs preview.html`. That file contains the WhatsApp number, so do not commit it
 
