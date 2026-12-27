@@ -1,6 +1,7 @@
 import Link from "next/link";
 import AdminBar, { Say } from "@/components/AdminBar";
-import { admin } from "@/lib/admin";
+import AdminSteps from "@/components/AdminSteps";
+import { visitor } from "@/lib/admin";
 import { allocation, offer, percent, usd } from "@/lib/content";
 import { applicants, isStatus, STATUSES, type Status } from "@/lib/registry";
 import { myt } from "@/lib/time";
@@ -10,7 +11,9 @@ type Query = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function Admin({ searchParams }: { searchParams: Query }) {
   const query = await searchParams, get = (k: string) => { const v = query[k]; return typeof v === "string" ? v : ""; };
-  if (!(await admin())) return (
+  const at = await visitor();
+  if (at && at.stage !== "full") return <AdminSteps at={at} say={get("say")} />;
+  if (!at) return (
     <main id="main" className="login">
       <h1>ALAM admin</h1>
       <Say code={get("say")} />

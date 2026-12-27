@@ -33,7 +33,8 @@ Settings live in `.env`, which is never committed. `.env.example` lists them.
 | `NEXT_PUBLIC_CAREERS_URL` | Shows a Careers link in the footer. Read when building. |
 | `NEXT_PUBLIC_OFFER_OPEN` | `1` opens the call for angel investors (`/investors`, its links and registration). Read when building. |
 | `OFFER_REVIEW_KEY` | Shows a marked draft of the offering at `/offer-review/<key>`, with registration switched off. Once the offering is open, it forwards to `/investors` |
-| `ADMIN_USER`, `ADMIN_PASSWORD_HASH` | Sign-in for `/admin`. `npm run password` makes the hash. Without them the admin area does not exist. |
+| `ADMIN_USER`, `ADMIN_PASSWORD_HASH` | Sign-in for `/admin`, with a temporary password. `npm run password` makes the hash. Without them the admin area does not exist. |
+| `ADMIN_OLD_USER`, `ADMIN_OLD_PASSWORD_HASH` | An earlier login. It works without codes until `ADMIN_USER` has finished the first sign-in, then never again. |
 | `DATA_DIR` | Folder for the registrations, outside the release. `deploy/run.sh` sets it on the server; `./data` otherwise. |
 | `NOINDEX` | `1` keeps search engines out of a test copy. Read when building. |
 
@@ -41,7 +42,7 @@ Settings live in `.env`, which is never committed. `.env.example` lists them.
 
 - `lib/content.ts`: all page text, the address and the navigation
 - `components/ShareOffering.tsx`, `app/investors/`: the angel round's storyboard, registration form and link picture. Its figures are in `offer` in `lib/content.ts`: `raise` US dollars buy `dilution` percent, and every percentage follows from those two (the picture `components/share-offering.jpg` is drawn separately). `/investors/register` checks the form, saves it and forwards to the chat with the details filled in. The page is linked from the lower part of Home and the footer, not from the menu. Once open, `/invest` and the review address forward to it
-- `app/admin/`, `lib/admin.ts`, `lib/registry.ts`: the admin area at `/admin`, which nothing links to. Registrations move through Applied, Under review, Allocated and Declined, with notes and a CSV export
+- `app/admin/`, `lib/admin.ts`, `lib/totp.ts`, `lib/registry.ts`: the admin area at `/admin`, which nothing links to. Registrations move through Applied, Under review, Allocated and Declined, with notes and a CSV export
 - `app/`: the pages, icons and link share image; `app/globals.css` holds the styles and page motion
 - `components/`: header, footer, WhatsApp button, policies and drawings
 - `lib/logo.ts`, `components/Lotus.tsx`: the logo's shape and colours
@@ -82,6 +83,15 @@ The Outfit and Figtree fonts are under the SIL Open Font License. The globe uses
 Everything is in `DATA_DIR` (`/var/www/alam/shared/data` on the server, readable by the site's user only), so a new release leaves it alone:
 
 - `registrations.jsonl`: one line per registration or change. Back this file up. The site must run as one process (`instances: 1` in `deploy/ecosystem.config.js`).
-- `admin.json`: the hash of the password, once it has been changed in the admin area. If the password is lost, delete this file to go back to `ADMIN_PASSWORD_HASH`.
+- `accounts.json`: for each admin login the password hash, the authenticator secret and the hashes of the unused recovery codes. Do not delete it: that would bring back the temporary password and the earlier login.
+- `admin.json`: the changed password of the earlier login, no longer written.
 
 Deleting a registration in the admin area removes the person's details and history from the file. Never commit this folder.
+
+## Admin sign-in
+
+The first sign-in with the temporary password asks for a new password, shows a QR code for an authenticator app and then eight recovery codes. After that, every sign-in needs the password and a code. Five wrong tries lock it for 15 minutes.
+
+- New phone: sign in with the old one or a recovery code, then "Password and authenticator" and "Set up again".
+- Phone and recovery codes both lost: on the server, as the user that runs the site, `node /var/www/alam/current/deploy/admin-reset.mjs phone <user>`. The next sign-in sets up a new app.
+- Password lost: the same with `password` instead of `phone`. It prints a new temporary password.

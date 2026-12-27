@@ -1,3 +1,3 @@
-import { adminPost, go, signOut } from "@/lib/admin";
+import { go, signOut, stagePost } from "@/lib/admin";
 
-export const POST = (req: Request) => adminPost(req, async () => go("/admin", await signOut()));
+export const POST = (req: Request) => stagePost(req, ["password", "enrol", "codes", "code", "full"], async () => go("/admin", await signOut()));
