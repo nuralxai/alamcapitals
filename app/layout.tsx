@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import Chrome from "@/components/Chrome";
 import Motion from "@/components/Motion";
 import { WhatsAppButton } from "@/components/WhatsApp";
 import Header from "@/components/Header";
@@ -32,14 +33,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${text.variable}`} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body>
-        <JsonLd data={siteGraph} />
-        <a href="#main" className="skip">Skip to main content</a>
-        <Motion />
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
-        <aside aria-label="Chat"><WhatsAppButton /></aside>
-        <PolicyDialogs />
+        <Chrome
+          before={<><JsonLd data={siteGraph} /><a href="#main" className="skip">Skip to main content</a><Motion /><Header /></>}
+          after={<><Footer /><aside aria-label="Chat"><WhatsAppButton /></aside><PolicyDialogs /></>}
+        >{children}</Chrome>
       </body>
     </html>
   );

@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import picture from "@/components/share-offering.jpg";
-import ShareOffering, { count, minimum, total } from "@/components/ShareOffering";
-import { offer, offerOpen, site, usd } from "@/lib/content";
+import ShareOffering from "@/components/ShareOffering";
+import { allocation, offer, offerOpen, percent, site, usd } from "@/lib/content";
 
-const title = `${offer.company}: ${usd(offer.price)} / Share, Proposed Share Offering`;
-const description = `${minimum} minimum investment. ${count} shares offered for ${offer.equity} proposed equity. ${total} total fundraising target. Subject to legal and regulatory confirmation.`;
-const images = [{ url: picture.src, width: picture.width, height: picture.height, type: "image/jpeg", alt: `${offer.company}, proposed share offering: ${usd(offer.price)} per share, ${minimum} minimum investment, ${count} shares offered, ${offer.equity} proposed equity, ${total} total fundraising target.` }];
+const title = `Calling Angel Investors: ${offer.company}, from ${usd(offer.step)}`;
+const description = `Investments of ${usd(offer.step)} and multiples of that. ${percent(allocation(offer.step))} allocation per ${usd(offer.step)}, ${percent(offer.dilution)} available for dilution. Subject to legal and regulatory confirmation.`;
+const images = [{ url: picture.src, width: picture.width, height: picture.height, type: "image/jpeg", alt: `${offer.company} is calling angel investors: investments of ${usd(offer.step)} and multiples of that, ${percent(allocation(offer.step))} allocation per ${usd(offer.step)}, ${percent(offer.dilution)} available for dilution, ${usd(offer.raise)} total fundraising target.` }];
 
 // Closed, the page is a plain 404 that says nothing about the offering. That is why its picture is not an opengraph-image file.
 export const metadata: Metadata = !offerOpen ? {} : {

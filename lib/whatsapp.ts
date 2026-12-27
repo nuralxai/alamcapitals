@@ -2,7 +2,7 @@
 // Pages link to /whatsapp, which forwards to the chat, so the number is never part of a page.
 // Do not import this file from a component.
 import type { Registration } from "./registration.ts";
-import { offer, usd } from "./content.ts";
+import { allocation, offer, percent, usd } from "./content.ts";
 
 /** What the opening message says, by the `about` value in the link. */
 const TOPICS: Record<string, string> = {
@@ -42,12 +42,13 @@ export function chatUrl(about: string | null) {
   return chat(`Hello ALAM CAPITALS, I would like to ${request}.`);
 }
 
-/** The chat with a filled-in registration for the share offering. The visitor sends it from their own WhatsApp. */
-export function registrationUrl(r: Registration) {
+/** The chat with a filled-in angel investor registration. The visitor sends it from their own WhatsApp. `ref` matches it to the admin area. */
+export function registrationUrl(r: Registration, ref?: string) {
   return chat([
-    `Hello ${offer.company}, I would like to register for the proposed share offering.`, "",
+    `Hello ${offer.company}, I would like to register as an angel investor.`, "",
+    ...(ref ? [`Reference: ${ref}`] : []),
     `Name: ${r.name}`, `Email: ${r.email}`, `Phone / WhatsApp: ${r.phone}`, `Country: ${r.country}`,
-    `Shares: ${r.shares.toLocaleString("en-US")} at ${usd(offer.price)} per share`, `Total: ${usd(r.shares * offer.price)}`, "",
-    "I understand that this offering is proposed and subject to legal and regulatory confirmation, and that registering is not a payment or a contract.",
+    `Investment: ${usd(r.amount)}`, `Proposed allocation: ${percent(allocation(r.amount))}`, "",
+    "I understand that this offering is proposed and subject to legal and regulatory confirmation, and that registering is not a payment, an allocation or a contract.",
   ].join("\n"));
 }

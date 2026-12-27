@@ -10,12 +10,12 @@ const POLICIES = {
     body: (
       <>
         <p>{site.name} respects your privacy and handles personal data in line with the Personal Data Protection Act 2010 (Malaysia).</p>
-        <p><strong>What we collect.</strong> {offerOpen ? "The share registration form asks for your name, email address, phone number, country and number of shares. This website does not store them: it puts them into a WhatsApp message, which reaches us only if you send it." : "This website has no enquiry form and does not ask for your personal details."} If you contact us on WhatsApp, we receive your WhatsApp number, your profile name and whatever you choose to send.</p>
-        <p><strong>Why.</strong> We use this information only to respond to you and to discuss the services, products{offerOpen ? ", collaboration or share registration" : " or collaboration"} you asked about. We do not sell your data.</p>
+        <p><strong>What we collect.</strong> {offerOpen ? "The angel investor form asks for your name, email address, phone number, country and investment amount, and we keep them with the date and the status of your registration. The form also puts them into a WhatsApp message for you to send." : "This website has no enquiry form and does not ask for your personal details."} If you contact us on WhatsApp, we receive your WhatsApp number, your profile name and whatever you choose to send.</p>
+        <p><strong>Why.</strong> We use this information only to respond to you and to discuss the services, products{offerOpen ? ", collaboration or investor registration" : " or collaboration"} you asked about. We do not sell your data.</p>
         <p><strong>Sharing.</strong> Your message may be shared with our group companies and service providers who help us respond, under appropriate confidentiality obligations. WhatsApp handles messages under its own privacy policy.</p>
-        <p><strong>Retention.</strong> We keep conversations only as long as needed to handle your request and then delete them.</p>
+        <p><strong>Retention.</strong> We keep conversations{offerOpen ? " and registrations" : ""} only as long as needed to handle your request, or as the law requires, and then delete them.</p>
         <p><strong>Your rights.</strong> You may ask to access, correct or delete your personal data by messaging us on <a href="/whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>
-        <p><strong>Cookies.</strong> This website sets no cookies and uses no analytics or advertising trackers. If you pause the animations, your browser remembers that choice on your device only.</p>
+        <p><strong>Cookies.</strong> This website sets no cookies for visitors and uses no analytics or advertising trackers. If you pause the animations, your browser remembers that choice on your device only.</p>
         <p>Please do not send patient records or other sensitive personal information.</p>
         <p>Last updated: 27 December 2026</p>
       </>
