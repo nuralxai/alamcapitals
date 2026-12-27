@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { sameSite } from "@/lib/admin";
+import { alertAbout } from "@/lib/alerts";
 import { offerOpen } from "@/lib/content";
 import { addressOf, allow } from "@/lib/limit";
 import { check } from "@/lib/registration";
@@ -20,7 +21,11 @@ export async function POST(req: NextRequest) {
     // Whatever happens to the saved copy, the visitor still gets the WhatsApp message. The log never holds their details.
     if (field("leave_empty")) console.error("registration not saved: filled in by a program");
     else if (!allow(`register:${addressOf(req.headers)}`, 20, 60)) console.error("registration not saved: too many from one address");
-    else try { ref = register(r.data); } catch (e) { console.error("registration not saved:", (e as Error).message); }
+    else {
+      let fresh = false;
+      try { ({ id: ref, fresh } = register(r.data)); } catch (e) { console.error("registration not saved:", (e as Error).message); }
+      if (ref && fresh) try { alertAbout(ref); } catch (e) { console.error("registration saved, alert not queued:", (e as Error).message); }
+    }
     to = registrationUrl(r.data, ref);
   }
   return new Response(null, { status: 303, headers: { Location: to, "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" } });

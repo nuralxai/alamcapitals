@@ -35,6 +35,8 @@ Settings live in `.env`, which is never committed. `.env.example` lists them.
 | `OFFER_REVIEW_KEY` | Shows a marked draft of the offering at `/offer-review/<key>`, with registration switched off. Once the offering is open, it forwards to `/investors` |
 | `ADMIN_USER`, `ADMIN_PASSWORD_HASH` | Sign-in for `/admin`, with a temporary password. `npm run password` makes the hash. Without them the admin area does not exist. |
 | `ADMIN_OLD_USER`, `ADMIN_OLD_PASSWORD_HASH` | An earlier login. It works without codes until `ADMIN_USER` has finished the first sign-in, then never again. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | Mail server that sends the registration alerts, always over TLS (from the start on ports 465 and 2465, STARTTLS on others). Never package the password: it belongs in the server's `shared/.env`. |
+| `MAIL_FROM`, `ALERT_TO` | Sender and recipient of the alerts |
 | `DATA_DIR` | Folder for the registrations, outside the release. `deploy/run.sh` sets it on the server; `./data` otherwise. |
 | `NOINDEX` | `1` keeps search engines out of a test copy. Read when building. |
 
@@ -84,9 +86,20 @@ Everything is in `DATA_DIR` (`/var/www/alam/shared/data` on the server, readable
 
 - `registrations.jsonl`: one line per registration or change. Back this file up. The site must run as one process (`instances: 1` in `deploy/ecosystem.config.js`).
 - `accounts.json`: for each admin login the password hash, the authenticator secret and the hashes of the unused recovery codes. Do not delete it: that would bring back the temporary password and the earlier login.
+- `alerts.json`: references of registrations whose alert email has not been sent yet.
 - `admin.json`: the changed password of the earlier login, no longer written.
 
 Deleting a registration in the admin area removes the person's details and history from the file. Never commit this folder.
+
+## Email alerts
+
+Each new registration sends an email to `ALERT_TO` with the name, country, amount and a link to the admin area, where the contact details are. The registration is saved first, so it never depends on the email. If the mail server fails, the site tries again, at most an hour apart, also after a restart, and `/admin` shows a notice.
+
+To switch the alerts on, or change the password, run this on the server as the user that runs the site. It asks for the SMTP password, sends a test email, saves the password only if that worked, and restarts the site:
+
+```bash
+node /var/www/alam/current/deploy/alert-setup.mjs
+```
 
 ## Admin sign-in
 
