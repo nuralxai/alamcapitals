@@ -15,7 +15,7 @@ const link = (h) => {
   const id = u.hash.slice(1) || (u.pathname === "/" ? "home" : u.pathname.slice(1));
   return `href="#${id}"`;
 };
-const clean = (s) => s.replace(/<!--.*?-->/g, "").replace(/href="([^"]*)"/g, (m, h) => link(h.replaceAll("&amp;", "&")) ?? m);
+const clean = (s) => s.replace(/<!--.*?-->/g, "").replace(/src="\/([\w-]+\.webp)"/g, (_, f) => `src="data:image/webp;base64,${fs.readFileSync(path.join(root, "public", f)).toString("base64")}"`).replace(/href="([^"]*)"/g, (m, h) => link(h.replaceAll("&amp;", "&")) ?? m);
 const cut = (s, a, b) => s.slice(s.indexOf(a), s.lastIndexOf(b) + b.length);
 const src = Object.fromEntries(Object.entries(PAGES).map(([k, f]) => [k, rd(path.join(app, `${f}.html`))]));
 

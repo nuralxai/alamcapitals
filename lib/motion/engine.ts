@@ -79,6 +79,7 @@ Object.assign(SCENES, {
   arm: service("arm", 0.95, false, [0.03, 0.16, 0.5], rock(0.5, 0.4, 0.14)),
   launch: service("launch", 0.92, true, [0.36, 0.16, 0.0], rock(0.35, 0.5, 0.08)),
   malaysia: service("malaysia", 1, false, [0.42, 0.03, 0.03], rock(0.2, 0.35, 0.78), 1.45),
+  chapter: service("orbits", 1.2, true, [0.34, 0.2, 0.0], (t) => [0.2 + Math.sin(t * 0.2) * 0.15, t * 0.18]), // turns around a portrait
 } satisfies Record<string, Scene>);
 
 const PV = `#version 300 es

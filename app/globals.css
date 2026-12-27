@@ -264,6 +264,11 @@ details.jump ol{list-style:none;margin:10px 0 0;padding:0}details.jump a{display
 .meet li{min-height:78px;display:flex;align-items:center;padding:14px 22px;background:color-mix(in srgb,var(--c) 24%,var(--bg));border-radius:22px 22px 4px}.meet li:nth-child(2){border-radius:22px 22px 22px 4px}.meet li:nth-child(3){border-radius:22px 4px 22px 22px}.meet li:nth-child(4){border-radius:4px 22px 22px}
 .meet li:nth-child(even){justify-content:flex-end;text-align:right}.meet li:hover{background:color-mix(in srgb,var(--c) 55%,var(--bg))}
 .meet::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;background:#feed2b;--c:#feed2b}
+/* people: a cut-out portrait in a ring of light. Same size and framing for everyone. */
+.portrait{position:absolute;left:73.5%;top:52%;translate:-50% -50%;width:min(27vw,48svh,400px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(3,20,11,.72) 30%,color-mix(in srgb,var(--c) 26%,rgba(3,20,11,.6)))}.act.flip .portrait{left:26.5%}
+.portrait::before{content:"";position:absolute;inset:-7px;border-radius:50%;padding:3px;background:conic-gradient(from var(--a),#2f7bf0,#5bc940,#feed2b,#ff9f1a,#f92a22,#2f7bf0);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.portrait img{display:block;width:100%;height:100%;border-radius:0 0 50% 50%}
+@media(max-width:999px){.portrait,.act.flip .portrait{left:50%;top:28svh;width:min(64vw,34svh,340px)}}
 .badge{display:inline-block;font-size:15px;font-weight:600;line-height:1;padding:9px 14px;border-radius:20px;background:var(--on);color:var(--field);margin-bottom:20px}
 .note{padding:18px 22px;border:1.5px solid currentColor;border-radius:18px;font-weight:500}
 .ext::after{content:" ↗"}
@@ -437,6 +442,7 @@ dialog h2{font-size:32px}dialog::backdrop{background:rgba(4,23,12,.75)}dialog[op
 @keyframes power{0%{opacity:0;--a:0deg}2%,15%{opacity:1}19%,100%{opacity:0;--a:400deg}}
 @keyframes charge{0%,3%{opacity:0}9%{opacity:1}22%,100%{opacity:0}}
 @keyframes wake{0%,3%,24%,100%{transform:none}10%{transform:translateZ(1px) scale(1.09)}}
+@keyframes halo{to{--a:360deg}}
 @keyframes unfold{from{transform:translateY(130px) translateZ(-260px) rotateX(-58deg) rotateY(var(--ry,0deg));opacity:0}}
 .glyph .pulse,.product-art .pulse{stroke-dasharray:.25 1}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -464,6 +470,7 @@ html[data-motion=off] *,html[data-motion=off] ::before,html[data-motion=off] ::a
  .match li::after,.suite li::after{animation:pass 6s var(--ease) calc(var(--k)*.3s) infinite}.suite li::before{animation:flash 6s calc(var(--k)*.3s) infinite}
  .vitals li::before{animation:ecg 2.6s linear infinite}.detect li::after{animation:lockon 6s var(--ease) calc(var(--k)*.8s) infinite}
  .cuts li::after{animation:sheen 7s ease-in-out calc(var(--k)*.55s) infinite}.regions .country::before{animation:fire 2.6s ease-out infinite}.regions article:nth-child(2) .country::before{animation-delay:.8s}.regions article:nth-child(3) .country::before{animation-delay:1.6s}
+ .portrait::before{animation:halo 14s linear infinite}
  .meet::after{animation:fire 2.4s ease-out infinite}
  .dock li::after{animation:blink 2s calc(var(--k)*.28s) infinite}
  .prism li:not(.on) .scene-art *{animation-play-state:paused}

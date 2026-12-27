@@ -165,6 +165,11 @@ export const research = {
     { anchor: "internship", title: "Internship", cta: "Register for an Internship", points: ["Hands-on projects", "Upskilling", "Reskilling"] },
     { anchor: "malaysia-chapter", title: "Chapter in Malaysia", cta: "Join the Chapter in Malaysia", points: ["Researchers", "Industry experts", "Universities", "Businesses"] },
   ],
+  /** People of the chapter. Every `photo` is a 600x600 WebP with a transparent background: head and chest, head about 45% of the height. */
+  people: [
+    { anchor: "vek-rama", name: "Vek Rama", role: "Honorary President KL Chapter Malaysia", photo: "/vek-rama.webp",
+      text: "Vek Ramakrishnan is a technology leader specializing in digital transformation, enterprise AI, and strategic program delivery. As Chief Data & AI Officer at OctaHive.AI, he helps shape the company’s AI strategy, partnerships, and growth. He also serves as a fractional CTO and board technical advisor, bringing business and technical perspectives to decisions about infrastructure, innovation, and long-term value creation." },
+  ],
 };
 
 export const contact = {

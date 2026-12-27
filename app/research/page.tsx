@@ -54,6 +54,18 @@ export default function Research() {
             </section>
           );
         })}
+        {research.people.map((p) => (
+          <section key={p.anchor} id={p.anchor} className="scene act flip" data-scene="chapter" aria-labelledby={`${p.anchor}-h`} style={css({ "--c": "#feed2b" })}>
+            <div className="container">
+              <div className="portrait"><img src={p.photo} alt={`Portrait of ${p.name}`} width={600} height={600} loading="lazy" decoding="async" /></div>
+              <div className="act-copy">
+                <h2 id={`${p.anchor}-h`}><Words text={p.name} /></h2>
+                <p className="subtitle">{p.role}</p>
+                <p className="lead">{p.text}</p>
+              </div>
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   );

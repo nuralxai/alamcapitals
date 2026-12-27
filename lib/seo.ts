@@ -62,6 +62,7 @@ export const pageGraphs = {
       page("WebPage", "/research", "Research", researchText[0], { headline: research.h1, mentions: [{ "@id": FOUNDATION["@id"] }] }),
       FOUNDATION,
       { "@type": "ItemList", name: "Ways to take part", itemListElement: research.joins.map((j, i) => ({ "@type": "ListItem", position: i + 1, name: j.cta, url: url(`/research#${j.anchor}`) })) },
+      ...research.people.map((p) => ({ "@type": "Person", "@id": url(`/research#${p.anchor}`), name: p.name, description: `${p.role}. ${p.text}`, image: url(p.photo) })),
     ],
   },
   about: { "@context": "https://schema.org", ...page("AboutPage", "/about-us", "About Us", about.intro[0]) },
@@ -100,6 +101,8 @@ ${about.intro[0]}
 ${researchText.join("\n\n")}
 
 Foundation website: ${irairf.url}
+
+${research.people.map((p) => `${p.name}, ${p.role}: ${p.text}`).join("\n\n")}
 
 ## Questions and answers
 ${faq.map((f) => `**${f.q}** ${f.a}`).join("\n\n")}
