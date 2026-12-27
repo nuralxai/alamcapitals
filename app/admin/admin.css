@@ -19,6 +19,9 @@
 .desk .say{padding:12px 16px;border-radius:14px;background:#fde9e7;color:#8c0f18;font:600 16px/1.45 var(--font);letter-spacing:0;margin-bottom:20px!important}.desk .say.good{background:#dff3d8;color:#1d5a22}
 .desk main.login{z-index:1;max-width:none;min-height:100svh;display:grid;align-content:center;justify-content:start;grid-template-columns:min(100%,460px);padding-block:110px 80px}.desk:has(.bar) main.login{min-height:calc(100svh - 72px);padding-block:48px 80px}
 .login form{padding:clamp(22px,2.4vw,36px);border-radius:28px;background:linear-gradient(160deg,rgba(6,44,22,.92),rgba(4,23,12,.9));box-shadow:inset 0 0 0 1.5px rgba(159,220,143,.35),0 30px 80px rgba(2,14,8,.4)}
+/* A second form is its own panel; a lone button under the panel is not. */
+.desk .login .more{margin-top:20px;padding-top:clamp(22px,2.4vw,36px);border-top:0}.desk .login .aside{padding:0;background:none;box-shadow:none}
+.login h1{text-shadow:0 0 3px rgba(3,20,11,.75),0 0 14px rgba(3,20,11,.85)}
 @media(max-width:999px){.desk main.login{align-content:end;justify-content:center;padding-block:44svh 72px}.desk:has(.bar) main.login{align-content:start;padding-block:32px 80px}.desk:has(.bar):has(.login) :is(canvas[data-field],.light){display:none}.desk:has(.bar):has(.login){background:var(--deep)}.desk .login h1{text-align:center}.desk:has(.login) .calm:not([hidden]){left:0;right:0;margin:auto}}
 .login form,.decide{display:grid;gap:18px}.login label,.decide>label{display:block;font-weight:600}.login :is(input),.decide>label>:is(input,textarea){margin-top:6px}
 .sums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 28px;background:var(--panel);border:1px solid var(--line);border-radius:22px}.sums div{padding:18px 22px}.sums div+div{border-left:1px solid var(--line)}.sums dt{font-size:15px;color:var(--muted)}.sums dd{margin:4px 0 0;font:500 30px/1.15 var(--hd);font-variant-numeric:tabular-nums}.sums small{font-family:var(--font);margin-top:4px}
