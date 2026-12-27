@@ -7,6 +7,7 @@ const csp = [
 const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
+  serverExternalPackages: ["nodemailer"], // stays a package of its own, so that deploy/alert-setup.mjs can use it too
   // alamcap.com (no www) goes to the one address that is indexed. Only applies if the proxy passes the Host header on.
   async redirects() {
     return [

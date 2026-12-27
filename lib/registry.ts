@@ -63,18 +63,18 @@ export function applicants(): Applicant[] {
 }
 export const applicant = (id: string) => applicants().find((a) => a.id === id);
 
-/** Saves a registration and returns its reference. Pressing the button again within a day gives the same one. */
-export function register(r: Registration): string {
+/** Saves a registration and returns its reference. Pressing the button again within a day gives the same one, which is then not `fresh`. */
+export function register(r: Registration): { id: string; fresh: boolean } {
   const all = applicants(), digits = (s: string) => s.replace(/\D/g, "");
   const again = all.find((a) => a.status === "applied" && a.amount === r.amount && a.name === r.name && a.country === r.country
     && a.email.toLowerCase() === r.email.toLowerCase() && digits(a.phone) === digits(r.phone) && Date.now() - Date.parse(a.at) < DAY);
-  if (again) return again.id;
+  if (again) return { id: again.id, fresh: false };
   if (all.length >= MOST) throw new Error("the registration file is full");
   const letters = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
   let id: string;
   do id = `AC-${Array.from({ length: 6 }, () => letters[randomInt(letters.length)]).join("")}`; while (all.some((a) => a.id === id));
   append({ t: "applied", id, at: new Date().toISOString(), ...r, percent: allocation(r.amount), raise: offer.raise, dilution: offer.dilution, consent: CONSENT });
-  return id;
+  return { id, fresh: true };
 }
 
 export type Refusal = "missing" | "amount" | "full" | "nothing";

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import AdminBar, { Say } from "@/components/AdminBar";
-import { admin } from "@/lib/admin";
+import AdminSteps from "@/components/AdminSteps";
+import { visitor } from "@/lib/admin";
+import { alertProblem } from "@/lib/alerts";
 import { allocation, offer, percent, usd } from "@/lib/content";
 import { applicants, isStatus, STATUSES, type Status } from "@/lib/registry";
 import { myt } from "@/lib/time";
@@ -10,7 +12,9 @@ type Query = Promise<Record<string, string | string[] | undefined>>;
 
 export default async function Admin({ searchParams }: { searchParams: Query }) {
   const query = await searchParams, get = (k: string) => { const v = query[k]; return typeof v === "string" ? v : ""; };
-  if (!(await admin())) return (
+  const at = await visitor();
+  if (at && at.stage !== "full") return <AdminSteps at={at} say={get("say")} />;
+  if (!at) return (
     <main id="main" className="login">
       <h1>ALAM admin</h1>
       <Say code={get("say")} />
@@ -22,6 +26,7 @@ export default async function Admin({ searchParams }: { searchParams: Query }) {
     </main>
   );
 
+  const alerts = alertProblem();
   const all = applicants(), status = get("status"), q = get("q").trim(), low = q.toLowerCase();
   const list = all.filter((a) => (!isStatus(status) || a.status === status) && (!low || [a.id, a.name, a.email, a.phone, a.country].some((v) => v.toLowerCase().includes(low))));
   const given = all.reduce((sum, a) => sum + a.allocated, 0), open = all.filter((a) => a.status === "applied" || a.status === "review");
@@ -32,6 +37,9 @@ export default async function Admin({ searchParams }: { searchParams: Query }) {
       <main id="main">
         <h1>Registrations</h1>
         <Say code={get("say")} />
+        {alerts ? <p className="say" role="status">{alerts === "off"
+          ? "Email alerts are not set up yet. New registrations are saved here, and the first alert will include those still waiting."
+          : "The last email alert could not be sent. Registrations are saved here, and the site keeps trying to send it."}</p> : null}
         <dl className="sums">
           <div><dt>Registered</dt><dd>{all.length}</dd></div>
           <div><dt>Waiting for a decision</dt><dd>{open.length}<small>{usd(open.reduce((sum, a) => sum + a.amount, 0))} requested</small></dd></div>
