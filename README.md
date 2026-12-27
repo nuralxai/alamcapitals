@@ -2,7 +2,7 @@
 
 Source code of the ALAM CAPITALS LIMITED website, [www.alamcap.com](https://www.alamcap.com).
 
-The site has six main pages (Home, About Us, Research, Services, Products and Contact Us), and a page for the proposed share offering at `/investors`, with animated scenes drawn from the ALAM logo. It is built with Next.js 16, React 19 and TypeScript, and has no database or tracking. WhatsApp is the only way to get in touch.
+The site has six main pages (Home, About Us, Research, Services, Products and Contact Us), and a page that calls for angel investors at `/investors`, with animated scenes drawn from the ALAM logo. It is built with Next.js 16, React 19 and TypeScript, and has no database server or tracking. Angel investor registrations are kept in a file on the server and handled at `/admin`. WhatsApp is the only way to get in touch.
 
 This repository holds the source only. The live site runs on the company's own server, so pushing here does not change it.
 
@@ -31,14 +31,17 @@ Settings live in `.env`, which is never committed. `.env.example` lists them.
 | `WHATSAPP_NUMBER` | Number that `/whatsapp` forwards to, digits only. Required. Keep it out of the code and off the pages. |
 | `SITE_ORIGIN` | Public address of the site, used in links and the sitemap |
 | `NEXT_PUBLIC_CAREERS_URL` | Shows a Careers link in the footer. Read when building. |
-| `NEXT_PUBLIC_OFFER_OPEN` | `1` opens the share offering (`/investors`, its links and registration). Read when building. |
+| `NEXT_PUBLIC_OFFER_OPEN` | `1` opens the call for angel investors (`/investors`, its links and registration). Read when building. |
 | `OFFER_REVIEW_KEY` | Shows a marked draft of the offering at `/offer-review/<key>`, with registration switched off. Once the offering is open, it forwards to `/investors` |
+| `ADMIN_USER`, `ADMIN_PASSWORD_HASH` | Sign-in for `/admin`. `npm run password` makes the hash. Without them the admin area does not exist. |
+| `DATA_DIR` | Folder for the registrations, outside the release. `deploy/run.sh` sets it on the server; `./data` otherwise. |
 | `NOINDEX` | `1` keeps search engines out of a test copy. Read when building. |
 
 ## Where things are
 
 - `lib/content.ts`: all page text, the address and the navigation
-- `components/ShareOffering.tsx`, `app/investors/`: the share offering's storyboard, registration form and link picture. Its figures are in `offer` in `lib/content.ts`. The form stores nothing: `/investors/register` checks it and forwards to the chat with the details filled in. The page is linked from the lower part of Home and the footer, not from the menu. Once open, `/invest` and the review address forward to it
+- `components/ShareOffering.tsx`, `app/investors/`: the angel round's storyboard, registration form and link picture. Its figures are in `offer` in `lib/content.ts`: `raise` US dollars buy `dilution` percent, and every percentage follows from those two (the picture `components/share-offering.jpg` is drawn separately). `/investors/register` checks the form, saves it and forwards to the chat with the details filled in. The page is linked from the lower part of Home and the footer, not from the menu. Once open, `/invest` and the review address forward to it
+- `app/admin/`, `lib/admin.ts`, `lib/registry.ts`: the admin area at `/admin`, which nothing links to. Registrations move through Applied, Under review, Allocated and Declined, with notes and a CSV export
 - `app/`: the pages, icons and link share image; `app/globals.css` holds the styles and page motion
 - `components/`: header, footer, WhatsApp button, policies and drawings
 - `lib/logo.ts`, `components/Lotus.tsx`: the logo's shape and colours
@@ -73,3 +76,12 @@ Never commit passwords, keys, server addresses or `.env` files.
 ## Credits and rights
 
 The Outfit and Figtree fonts are under the SIL Open Font License. The globe uses Natural Earth data (public domain). All other content belongs to ALAM CAPITALS LIMITED or its respective owners.
+
+## Registrations and personal data
+
+Everything is in `DATA_DIR` (`/var/www/alam/shared/data` on the server, readable by the site's user only), so a new release leaves it alone:
+
+- `registrations.jsonl`: one line per registration or change. Back this file up. The site must run as one process (`instances: 1` in `deploy/ecosystem.config.js`).
+- `admin.json`: the hash of the password, once it has been changed in the admin area. If the password is lost, delete this file to go back to `ADMIN_PASSWORD_HASH`.
+
+Deleting a registration in the admin area removes the person's details and history from the file. Never commit this folder.

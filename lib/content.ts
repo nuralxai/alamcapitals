@@ -167,23 +167,30 @@ export const research = {
   ],
 };
 
-/** Opens the share offering to the public: its page, its links on the site and its registration. Read when building. */
+/** Opens the call for angel investors to the public: its page, its links on the site and its registration. Read when building. */
 export const offerOpen = process.env.NEXT_PUBLIC_OFFER_OPEN === "1";
 
-/** The proposed share offering at /investors. Every figure on the page, in the form and in the chat message comes from here. */
+/**
+ * The proposed angel round at /investors. Every figure on the page, in the form, in the chat message and in the admin area comes from here.
+ * `raise` US dollars buy `dilution` percent of the company, so USD 1,000 is 0.02%. Change `raise` and every percentage follows.
+ */
 export const offer = {
   company: "ALAM CAPITALS BERHAD",
-  price: 10, lot: 10, shares: 50000, equity: "10%", year: "2030",
+  step: 1000, dilution: 20, raise: 1000000, year: "2030",
   journey: "Be part of our proposed journey towards the Bursa Malaysia LEAP Market by 2030.",
   status: "Proposed offering, subject to legal and regulatory confirmation.",
-  notes: [
-    "This offering is proposed. It is subject to legal and regulatory confirmation, and its terms may change.",
-    "ALAM CAPITALS BERHAD is incorporated in Malaysia. The equivalent amount in Malaysian Ringgit and the way US dollars are converted will be set out in the offer documents.",
-    "Registering tells us you are interested. It is not a payment, an allotment of shares or a contract. Please do not send money until you have received and read the offer documents.",
-    "A LEAP Market listing by 2030 is a goal, not a promise. Shares can lose value, and shares in an unlisted company can be hard to sell.",
-  ],
 };
 export const usd = (n: number) => `USD ${n.toLocaleString("en-US")}`;
+/** The part of the company that an amount stands for, in percent. */
+export const allocation = (amount: number) => Number(((amount * offer.dilution) / offer.raise).toFixed(6));
+export const percent = (n: number) => `${n.toLocaleString("en-US", { maximumFractionDigits: 6 })}%`;
+export const offerNotes = [
+  "This offering is proposed. It is subject to legal and regulatory confirmation, and its terms may change.",
+  `The percentages are proposed. They are worked out from ${percent(offer.dilution)} of the company for a total of ${usd(offer.raise)}. The final allocation will be set out in the offer documents.`,
+  "ALAM CAPITALS BERHAD is incorporated in Malaysia. The equivalent amount in Malaysian Ringgit and the way US dollars are converted will be set out in the offer documents.",
+  "Registering tells us you are interested. It is not a payment, an allocation or a contract. Please do not send money until you have received and read the offer documents.",
+  "A LEAP Market listing by 2030 is a goal, not a promise. An investment can lose value, and a stake in an unlisted company can be hard to sell.",
+];
 
 export const contact = {
   h1: "Let's Start a Conversation",

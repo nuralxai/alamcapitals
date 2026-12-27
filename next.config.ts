@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 const csp = [
   "default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
-  "font-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "base-uri 'self'", // The share registration form is answered with a redirect to WhatsApp.
+  "font-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "base-uri 'self'", // The registration form is answered with a redirect to WhatsApp.
   "form-action 'self' https://wa.me https://api.whatsapp.com https://web.whatsapp.com", "object-src 'none'",
 ].join("; ");
 const config: NextConfig = {
@@ -24,7 +24,7 @@ const config: NextConfig = {
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-    ] }];
+    ] }, { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }, { key: "Referrer-Policy", value: "same-origin" }] }];
   },
 };
 export default config;
