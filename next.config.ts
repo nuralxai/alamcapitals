@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 const csp = [
   "default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
-  "font-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
+  "font-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "base-uri 'self'", // The share registration form is answered with a redirect to WhatsApp.
+  "form-action 'self' https://wa.me https://api.whatsapp.com https://web.whatsapp.com", "object-src 'none'",
 ].join("; ");
 const config: NextConfig = {
   output: "standalone",

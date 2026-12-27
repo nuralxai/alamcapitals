@@ -10,7 +10,8 @@ export type ShapeName = "lotus" | "wave" | "helix" | "network" | "globe" | "hubs
 export type ServiceShape = "cloud" | "brain" | "code" | "shield" | "plan" | "links" | "orbits"
   | "crowd" | "vault" | "vitals" | "vision" | "suite"
   | "skyline" | "eye" | "summit" | "group" | "gem" | "mind"
-  | "reach" | "qubit" | "tree" | "arm" | "launch" | "malaysia";
+  | "reach" | "qubit" | "tree" | "arm" | "launch" | "malaysia"
+  | "coin" | "ten" | "shares" | "tenth" | "target" | "leap";
 type P = [number, number, number];
 
 export const rgb = (h: string): P => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as P;
@@ -421,6 +422,77 @@ const SERVICE: Record<ServiceShape, (n: number, put: Put) => void> = {
       else if (q < 0.88) { const b = i % 2 ? at(110.34, 1.55) : at(116.07, 5.98), t = R(); put(i, near([KL[0] + (b[0] - KL[0]) * t, Math.sin(t * Math.PI) * (i % 2 ? 0.34 : 0.55), KL[2] + (b[2] - KL[2]) * t], 0.01), mix(SKY, SUN, t), 0.85, t); }
       else if (q < 0.96) { const k = i % 6, a = R() * TAU, r = 0.12 + k * 0.11; put(i, [KL[0] + Math.cos(a) * r, 0.015, KL[2] + Math.sin(a) * r], mix(SKY, WHITE, 0.2), 0.95 - k * 0.12, 1 - k / 6); }
       else { const [x, y] = land[Math.floor(R() * land.length)], p = at(x, y, R() * 0.75); put(i, p, spectrum(R()), 0.6, p[1]); }
+    }
+  },
+  // Share offering: one share, as a coin that reads USD 10. It sways and never turns its back.
+  coin(n, put) {
+    const arc = (x: number, y: number, rx: number, ry: number, a: number, b: number): [number, number][] => Array.from({ length: 25 }, (_, k) => { const t = ((a + ((b - a) * k) / 24) * Math.PI) / 180; return [x + Math.cos(t) * rx, y + Math.sin(t) * ry]; });
+    const big: [number, number][][] = [[[-0.5, 0.2], [-0.3, 0.36], [-0.3, -0.42]], [[-0.47, -0.42], [-0.13, -0.42]], arc(0.27, -0.03, 0.26, 0.39, 0, 360)];
+    const small: [number, number][][] = [
+      [[-0.36, 0.74], [-0.36, 0.6], ...arc(-0.26, 0.6, 0.1, 0.08, 180, 360), [-0.16, 0.74]],
+      [...arc(0, 0.688, 0.085, 0.055, 30, 270), ...arc(0, 0.577, 0.085, 0.057, 90, -150)],
+      [[0.17, 0.52], [0.17, 0.74], ...arc(0.2, 0.63, 0.16, 0.11, 90, -90), [0.17, 0.52]],
+    ];
+    const cut = (lines: [number, number][][]) => lines.flatMap((l) => l.slice(1).map((b, k) => [l[k], b, Math.hypot(b[0] - l[k][0], b[1] - l[k][1])] as const));
+    const B = cut(big), T = cut(small), pick = (s: typeof B) => { let r = R() * s.reduce((a, e) => a + e[2], 0); for (const e of s) { if (r <= e[2]) return e; r -= e[2]; } return s[0]; };
+    for (let i = 0; i < n; i++) {
+      const q = R(), side = i % 2 ? 1 : -1;
+      if (q < 0.5) { const large = q < 0.38, [a, b] = pick(large ? B : T), t = R(), d = large ? 0.075 : 0.022; put(i, [(a[0] + (b[0] - a[0]) * t + (R() - 0.5) * d), a[1] + (b[1] - a[1]) * t + (R() - 0.5) * d, 0.11], mix(SUN, WHITE, 0.45), 1); }
+      else if (q < 0.7) { const a = R() * TAU, r = i % 4 < 2 ? 1.1 : 0.98; put(i, [Math.cos(a) * r, Math.sin(a) * r, 0.1 * side], mix(AMBER, SUN, R()), 0.95, a / TAU); }
+      else if (q < 0.84) { const a = (Math.floor(R() * 90) / 90) * TAU; put(i, [Math.cos(a) * 1.12, Math.sin(a) * 1.12, (R() - 0.5) * 0.2], AMBER, 0.7); }
+      else if (q < 0.92) { const a = R() * TAU, r = Math.sqrt(R()) * 0.96; put(i, [Math.cos(a) * r, Math.sin(a) * r, 0.09 * side], AMBER, 0.22); }
+      else { const a = R() * TAU, r = 1.3 + R() * 0.35; put(i, [Math.cos(a) * r, Math.sin(a) * r * 0.25, Math.sin(a) * r], spectrum(a / TAU), 0.6, a / TAU); }
+    }
+  },
+  // The minimum: ten shares in one stack.
+  ten(n, put) {
+    for (let i = 0; i < n; i++) {
+      const k = i % 10, y = -1.12 + k * 0.25, a = R() * TAU, q = R(), c = mix(SKY, spectrum(k / 9), 0.55), x = Math.sin(k * 1.9) * 0.05;
+      if (q < 0.5) { const top = R() < 0.6; put(i, [x + Math.cos(a) * 0.72, y + (top ? 0.07 : -0.05), Math.sin(a) * 0.72], mix(c, WHITE, top ? 0.35 : 0), 0.9, a / TAU); }
+      else if (q < 0.72) { const b = (Math.floor(R() * 60) / 60) * TAU; put(i, [x + Math.cos(b) * 0.72, y + (R() - 0.5) * 0.12, Math.sin(b) * 0.72], c, 0.6); }
+      else if (q < 0.94) { const r = Math.sqrt(R()) * 0.7; put(i, [x + Math.cos(a) * r, y + 0.07, Math.sin(a) * r], c, k === 9 ? 0.7 : 0.25); }
+      else { const t = R(); put(i, [Math.cos(t * TAU * 2) * 1.05, -1.2 + t * 2.5, Math.sin(t * TAU * 2) * 1.05], WHITE, 0.6, t); }
+    }
+  },
+  // All 50,000 shares: fifty blocks of a thousand.
+  shares(n, put) {
+    for (let i = 0; i < n; i++) {
+      const k = i % 50, x = k % 5, y = Math.floor(k / 5) % 5, z = Math.floor(k / 25);
+      const c: P = [(x - 2) * 0.46, (y - 2) * 0.46, (z - 0.5) * 0.6], t = (x + y) / 8;
+      if (R() < 0.93) put(i, onBox(c, [0.165, 0.165, 0.165], 0.8), mix(GREEN, z ? WHITE : SUN, 0.15 + t * 0.4), 0.85);
+      else { const u = R(); put(i, [-1.5 + u * 3, c[1] + 0.23, c[2]], WHITE, 0.5, u); }
+    }
+  },
+  // The proposed equity: a ring in ten parts, with one part lifted out and lit.
+  tenth(n, put) {
+    for (let i = 0; i < n; i++) {
+      const lit = R() < 0.24, k = lit ? 0 : 1 + Math.floor(R() * 9), gap = 0.075, u = R(), mid = Math.PI / 2 - 0.62;
+      const a = mid - (k + (R() < 0.3 ? (R() < 0.5 ? -0.5 + gap : 0.5 - gap) : (u - 0.5) * (1 - gap * 2))) * (TAU / 10), e = R();
+      const r = e < 0.36 ? 1.12 : e < 0.66 ? 0.62 : 0.62 + R() * 0.5, out = lit ? 0.26 : 0, z = (R() < 0.5 ? 1 : -1) * (e < 0.66 && R() < 0.5 ? R() : 1) * (lit ? 0.2 : 0.13);
+      put(i, [Math.cos(a) * r + Math.cos(mid) * out, Math.sin(a) * r + Math.sin(mid) * out, z], lit ? mix(AMBER, SUN, R()) : mix(rgb("#8f5a1c"), WHITE, 0.12), lit ? 1 : e < 0.66 ? 0.6 : 0.34);
+    }
+  },
+  // The fundraising target: five columns of USD 100,000 climbing to a bright ring.
+  target(n, put) {
+    for (let i = 0; i < n; i++) {
+      const q = R(), k = i % 5, x = -1.05 + k * 0.46, h = 0.38 * (k + 1);
+      if (q < 0.68) { const p = onBox([x, -1.15 + h / 2, 0], [0.16, h / 2, 0.16], 0.72); put(i, p, mix(RED, SUN, Math.max(0, (p[1] + 1.15) / 2.1)), 0.85); }
+      else if (q < 0.84) { const t = R(); put(i, near([-1.35 + t * 2.15, -0.72 + t * 1.78, 0.02], 0.02), mix(AMBER, WHITE, t), 1, t); }
+      else if (q < 0.96) { const a = R() * TAU, r = [0.1, 0.22, 0.34][i % 3]; put(i, near([0.8 + Math.cos(a) * r, 1.05 + Math.sin(a) * r, 0], 0.014), i % 3 === 1 ? WHITE : SUN, 1, a / TAU); }
+      else { const t = R() * 2 - 1; put(i, R() < 0.5 ? [t * 1.4, -1.16, -0.5 + (i % 4) * 0.33] : [-1.4 + (i % 9) * 0.35, -1.16, t * 0.5], RED, 0.5); }
+    }
+  },
+  // The road to 2030: leaps from year to year, rising to a flag.
+  leap(n, put) {
+    const at = (k: number): P => [-1.2 + k * 0.58, -0.95 + k * 0.3, 0];
+    for (let i = 0; i < n; i++) {
+      const q = R(), k = i % 5, c = at(k), a = R() * TAU;
+      if (q < 0.34) { const r = R() < 0.6 ? 0.23 : Math.sqrt(R()) * 0.23; put(i, [c[0] + Math.cos(a) * r, c[1], Math.sin(a) * r], spectrum(k / 4), 0.95, a / TAU); }
+      else if (q < 0.54) { const b = (Math.floor(R() * 14) / 14) * TAU, y = -1.25 + R() * (c[1] + 1.25); put(i, [c[0] + Math.cos(b) * 0.21, y, Math.sin(b) * 0.21], spectrum(k / 4), 0.36, (y + 1.25) / 1.6); }
+      else if (q < 0.8) { const j = i % 4, p = at(j), z = at(j + 1), t = R(); put(i, near([p[0] + (z[0] - p[0]) * t, p[1] + (z[1] - p[1]) * t + Math.sin(t * Math.PI) * 0.5, 0], 0.022), mix(SUN, WHITE, 0.4), 1, (j + t) / 4); }
+      else if (q < 0.84) put(i, near([at(4)[0], at(4)[1] + R() * 0.85, 0], 0.014), WHITE, 0.95);
+      else if (q < 0.93) { const u = R(), v = R(); put(i, [at(4)[0] + u * 0.44, at(4)[1] + 0.58 + v * 0.26 + Math.sin(u * 7) * 0.025, Math.sin(u * 6) * 0.05], GREEN, 1, u); }
+      else { const g = Math.floor(R() * 8), t = R() * 2 - 1; put(i, R() < 0.5 ? [t * 1.5, -1.26, -0.7 + g * 0.2] : [-1.5 + g * 0.43, -1.26, t * 0.7], GREEN, 0.4); }
     }
   },
   // Home: an AI mind. Points sit on the joints of the mesh and network drawn by the engine.

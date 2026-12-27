@@ -2,7 +2,7 @@
 
 Source code of the ALAM CAPITALS LIMITED website, [www.alamcap.com](https://www.alamcap.com).
 
-The site has six pages (Home, About Us, Research, Services, Products and Contact Us) with animated scenes drawn from the ALAM logo. It is built with Next.js 16, React 19 and TypeScript, and has no database, enquiry form or tracking. WhatsApp is the only way to get in touch.
+The site has six main pages (Home, About Us, Research, Services, Products and Contact Us), and a page for the proposed share offering at `/invest`, with animated scenes drawn from the ALAM logo. It is built with Next.js 16, React 19 and TypeScript, and has no database or tracking. WhatsApp is the only way to get in touch.
 
 This repository holds the source only. The live site runs on the company's own server, so pushing here does not change it.
 
@@ -36,6 +36,7 @@ Settings live in `.env`, which is never committed. `.env.example` lists them.
 ## Where things are
 
 - `lib/content.ts`: all page text, the address and the navigation
+- `app/invest/`: the share offering's storyboard, registration form and link picture. Its figures are in `offer` in `lib/content.ts`. The form stores nothing: `/invest/register` checks it and forwards to the chat with the details filled in. The page is linked from the lower part of Home and the footer, and search engines are asked not to list it
 - `app/`: the pages, icons and link share image; `app/globals.css` holds the styles and page motion
 - `components/`: header, footer, WhatsApp button, policies and drawings
 - `lib/logo.ts`, `components/Lotus.tsx`: the logo's shape and colours

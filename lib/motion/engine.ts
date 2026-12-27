@@ -79,6 +79,13 @@ Object.assign(SCENES, {
   arm: service("arm", 0.95, false, [0.03, 0.16, 0.5], rock(0.5, 0.4, 0.14)),
   launch: service("launch", 0.92, true, [0.36, 0.16, 0.0], rock(0.35, 0.5, 0.08)),
   malaysia: service("malaysia", 1, false, [0.42, 0.03, 0.03], rock(0.2, 0.35, 0.78), 1.45),
+  // Share offering.
+  coin: { ...service("coin", 1, false, [0.34, 0.2, 0.0], (t) => [0.08 + Math.sin(t * 0.4) * 0.06, Math.sin(t * 0.45) * 0.6], 1.2), tint: undefined, glow: [0.72, 0.5, 1] },
+  ten: service("ten", 0.95, true, [0.03, 0.16, 0.5], (t) => [0.34 + Math.sin(t * 0.3) * 0.06, t * 0.25]),
+  shares: service("shares", 0.9, false, [0.05, 0.28, 0.08], (t) => [0.3 + Math.sin(t * 0.3) * 0.08, 0.5 + Math.sin(t * 0.25) * 0.5]),
+  tenth: service("tenth", 1, true, [0.36, 0.16, 0.0], (t) => [-0.3 + Math.sin(t * 0.35) * 0.1, Math.sin(t * 0.4) * 0.4], 1.35),
+  target: service("target", 0.95, false, [0.42, 0.03, 0.03], rock(0.35, 0.4, 0.16, -0.25)),
+  leap: service("leap", 0.98, true, [0.05, 0.2, 0.2], rock(0.3, 0.35, 0.2, -0.15), 1.4),
 } satisfies Record<string, Scene>);
 
 const PV = `#version 300 es

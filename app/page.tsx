@@ -8,7 +8,7 @@ import { WhatsAppCta } from "@/components/WhatsApp";
 import JsonLd from "@/components/JsonLd";
 import { pageGraphs } from "@/lib/seo";
 import Words from "@/components/Words";
-import { home, site } from "@/lib/content";
+import { home, offer, site, usd } from "@/lib/content";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -56,6 +56,19 @@ export default function Home() {
       <section className="paper industries" aria-labelledby="industries">
         <div className="container"><h2 id="industries" className="reveal">Industries We Serve</h2></div>
         <ul className="prism" data-prism>{home.industries.map((name, i) => <li key={name} className={i ? undefined : "on"}><IndustryArt i={i} /><span className="name">{name}</span></li>)}</ul>
+      </section>
+
+      <section className="scene offer-strip" data-scene="wave" aria-labelledby="offering">
+        <div className="container">
+          <p className="strap">{offer.company}</p>
+          <h2 id="offering"><Words text="Proposed Share Offering" /></h2>
+          <ul className="reel">
+            {[[usd(offer.price), "per share"], [usd(offer.price * offer.lot), "minimum investment"], [offer.shares.toLocaleString("en-US"), "shares offered"], [offer.equity, "proposed equity"], [usd(offer.price * offer.shares), "total fundraising target"]]
+              .map(([figure, label]) => <li key={label}><strong>{figure}</strong><span>{label}</span></li>)}
+          </ul>
+          <div className="actions"><Link className="btn" href="/invest">See the share offering</Link></div>
+          <p className="fine">{offer.status}</p>
+        </div>
       </section>
 
       <section className="scene closing" data-scene="lotus-center" aria-labelledby="consult">

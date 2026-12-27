@@ -12,6 +12,7 @@ const link = (h) => {
   if (!h.startsWith("/") || h.startsWith("//")) return null;
   const u = new URL(h, "http://x");
   if (u.pathname === "/whatsapp") return `href="${chatUrl(u.searchParams.get("about")).replaceAll("&", "&amp;")}"`; // no server behind the preview
+  if (u.pathname === "/invest") return `href="https://www.alamcap.com/invest"`; // its form needs the server
   const id = u.hash.slice(1) || (u.pathname === "/" ? "home" : u.pathname.slice(1));
   return `href="#${id}"`;
 };

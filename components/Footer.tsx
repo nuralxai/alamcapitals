@@ -25,6 +25,7 @@ export default function Footer() {
             {process.env.NEXT_PUBLIC_CAREERS_URL ? <li><a href={process.env.NEXT_PUBLIC_CAREERS_URL}>Careers</a></li> : null}
             <li><Link href="/contact-us">Partnerships</Link></li>
             <li><Link href="/products#dengue">Research &amp; Innovation</Link></li>
+            <li><Link href="/invest">Proposed Share Offering</Link></li>
             <li><a href="/contact-us#privacy">Privacy Policy</a></li>
             <li><a href="/contact-us#terms">Terms of Use</a></li>
           </ul>
