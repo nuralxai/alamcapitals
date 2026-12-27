@@ -579,7 +579,8 @@ html[data-motion=off] *,html[data-motion=off] ::before,html[data-motion=off] ::a
 .terms{padding:clamp(20px,2.6vw,40px);border-radius:26px;background:rgba(3,20,11,.8)}.terms dl{margin:0 0 40px}.terms dl div{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-top:1px solid rgba(159,220,143,.3)}.terms dt{color:#d3e4cd}.terms dd{margin:0;text-align:right;font-weight:600}
 .terms .list{--dot:var(--yellow)}.terms .list li{font-size:16px;line-height:1.55}
 .share-form .btn:disabled{opacity:.45;pointer-events:none}
-.draft-bar{position:fixed;inset:auto 0 0;z-index:60;max-width:none;margin:0;padding:12px 20px;background:var(--yellow);color:var(--ink)!important;font-size:16px;line-height:1.35;text-align:center}body:has(.draft-bar) .wa{margin-bottom:56px}
+.draft-bar{position:fixed;left:20px;right:96px;bottom:max(20px,env(safe-area-inset-bottom,0px));z-index:60;width:fit-content;max-width:none;margin:0;padding:12px 22px;border-radius:22px;background:var(--yellow);color:var(--ink)!important;font-size:16px;line-height:1.35}
+@media(max-width:700px){main .draft-bar{margin:0;padding:10px 16px;font-size:14px;text-align:left}}
 /* home: the same figures as a strip of film, low on the page */
 .offer-strip{min-height:92svh;display:flex;align-items:center;padding:100px 0}.offer-strip>.container{width:100%}
 .reel{list-style:none;margin:clamp(24px,3vw,48px) 0 0;padding:26px 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;--h:radial-gradient(circle at 50% 50%,#9fdc8f 0 4px,transparent 4.6px);background:var(--h) 0 0/26px 18px repeat-x,var(--h) 0 100%/26px 18px repeat-x}
