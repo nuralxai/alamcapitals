@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import ShareOffering from "@/components/ShareOffering";
-import { offer } from "@/lib/content";
+import { offer, offerOpen } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -14,5 +14,7 @@ export const metadata: Metadata = {
 export default async function OfferReview({ params }: { params: Promise<{ key: string }> }) {
   const key = process.env.OFFER_REVIEW_KEY;
   if (!key || key.length < 16 || (await params).key !== key) notFound();
+  // Once open, the draft would wrongly say that the offering is closed.
+  if (offerOpen) redirect("/investors");
   return <ShareOffering review />;
 }

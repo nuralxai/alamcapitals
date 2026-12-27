@@ -25,7 +25,7 @@ const Count = ({ n }: { n: number }) => <p className="slate"><span className="vi
 
 /** The share offering. `review` shows it as a draft: marked as not open, with registration and sharing switched off. */
 export default function ShareOffering({ review = false }: { review?: boolean }) {
-  const share = `https://wa.me/?text=${encodeURIComponent(`${offer.company}: ${usd(offer.price)} / share, ${minimum} minimum investment. ${offer.status}\n${site.origin}/invest`)}`;
+  const share = `https://wa.me/?text=${encodeURIComponent(`${offer.company}: ${usd(offer.price)} / share, ${minimum} minimum investment. ${offer.status}\n${site.origin}/investors`)}`;
   return (
     <div className="invest">
       {review ? <p className="draft-bar"><strong>Draft for regulatory review.</strong> This offering is not open. No registrations or payments are accepted.</p> : null}

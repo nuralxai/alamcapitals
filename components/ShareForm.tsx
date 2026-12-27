@@ -31,7 +31,7 @@ export default function ShareForm({ review = false }: { review?: boolean }) {
   const error = (f: Field) => errors[f] ? <span className="err" id={`r-${f}-err`}>{errors[f]}</span> : null;
 
   return (
-    <form ref={form} className="share-form" action="/invest/register" method="post" target="_blank" rel="noopener" noValidate onSubmit={submit} onChange={edited}>
+    <form ref={form} className="share-form" action="/investors/register" method="post" target="_blank" rel="noopener" noValidate onSubmit={submit} onChange={edited}>
       <div className="row lots">
         <label htmlFor="r-shares">Number of shares</label>
         <div className="stepper">

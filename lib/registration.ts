@@ -1,4 +1,4 @@
-// Checks a share registration. The form uses it in the browser and /invest/register uses it again on the server.
+// Checks a share registration. The form uses it in the browser and /investors/register uses it again on the server.
 import { countries } from "./countries.ts";
 import { offer } from "./content.ts";
 

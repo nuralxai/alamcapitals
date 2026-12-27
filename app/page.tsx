@@ -66,7 +66,7 @@ export default function Home() {
             {[[usd(offer.price), "per share"], [usd(offer.price * offer.lot), "minimum investment"], [offer.shares.toLocaleString("en-US"), "shares offered"], [offer.equity, "proposed equity"], [usd(offer.price * offer.shares), "total fundraising target"]]
               .map(([figure, label]) => <li key={label}><strong>{figure}</strong><span>{label}</span></li>)}
           </ul>
-          <div className="actions"><Link className="btn" href="/invest">See the share offering</Link></div>
+          <div className="actions"><Link className="btn" href="/investors">See the share offering</Link></div>
           <p className="fine">{offer.status}</p>
         </div>
       </section> : null}

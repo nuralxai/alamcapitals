@@ -9,7 +9,10 @@ const config: NextConfig = {
   poweredByHeader: false,
   // alamcap.com (no www) goes to the one address that is indexed. Only applies if the proxy passes the Host header on.
   async redirects() {
-    return [{ source: "/:path*", has: [{ type: "host", value: "alamcap.com" }], destination: "https://www.alamcap.com/:path*", permanent: true }];
+    return [
+      { source: "/:path*", has: [{ type: "host", value: "alamcap.com" }], destination: "https://www.alamcap.com/:path*", permanent: true },
+      ...(process.env.NEXT_PUBLIC_OFFER_OPEN === "1" ? [{ source: "/invest", destination: "/investors", permanent: false }] : []),
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: [

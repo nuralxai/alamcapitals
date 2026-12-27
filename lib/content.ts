@@ -170,7 +170,7 @@ export const research = {
 /** Opens the share offering to the public: its page, its links on the site and its registration. Read when building. */
 export const offerOpen = process.env.NEXT_PUBLIC_OFFER_OPEN === "1";
 
-/** The proposed share offering at /invest. Every figure on the page, in the form and in the chat message comes from here. */
+/** The proposed share offering at /investors. Every figure on the page, in the form and in the chat message comes from here. */
 export const offer = {
   company: "ALAM CAPITALS BERHAD",
   price: 10, lot: 10, shares: 50000, equity: "10%", year: "2030",
