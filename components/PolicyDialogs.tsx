@@ -1,7 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { site } from "@/lib/content";
+import { offerOpen, site } from "@/lib/content";
 
 // Draft policy text, pending business-owner approval (PRD: owner supplies privacy and terms copy).
 const POLICIES = {
@@ -10,8 +10,8 @@ const POLICIES = {
     body: (
       <>
         <p>{site.name} respects your privacy and handles personal data in line with the Personal Data Protection Act 2010 (Malaysia).</p>
-        <p><strong>What we collect.</strong> The share registration form asks for your name, email address, phone number, country and number of shares. This website does not store them: it puts them into a WhatsApp message, which reaches us only if you send it. If you contact us on WhatsApp, we receive your WhatsApp number, your profile name and whatever you choose to send.</p>
-        <p><strong>Why.</strong> We use this information only to respond to you and to discuss the services, products, collaboration or share registration you asked about. We do not sell your data.</p>
+        <p><strong>What we collect.</strong> {offerOpen ? "The share registration form asks for your name, email address, phone number, country and number of shares. This website does not store them: it puts them into a WhatsApp message, which reaches us only if you send it." : "This website has no enquiry form and does not ask for your personal details."} If you contact us on WhatsApp, we receive your WhatsApp number, your profile name and whatever you choose to send.</p>
+        <p><strong>Why.</strong> We use this information only to respond to you and to discuss the services, products{offerOpen ? ", collaboration or share registration" : " or collaboration"} you asked about. We do not sell your data.</p>
         <p><strong>Sharing.</strong> Your message may be shared with our group companies and service providers who help us respond, under appropriate confidentiality obligations. WhatsApp handles messages under its own privacy policy.</p>
         <p><strong>Retention.</strong> We keep conversations only as long as needed to handle your request and then delete them.</p>
         <p><strong>Your rights.</strong> You may ask to access, correct or delete your personal data by messaging us on <a href="/whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</p>

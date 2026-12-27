@@ -8,7 +8,7 @@ import { check, type Errors, type Field } from "@/lib/registration";
 const QUICK = [10, 20, 30, 40, 100];
 
 /** Registration for the share offering. It is a plain form post: the server answers with the visitor's WhatsApp chat, filled in. */
-export default function ShareForm() {
+export default function ShareForm({ review = false }: { review?: boolean }) {
   const [shares, setShares] = useState(String(offer.lot));
   const [errors, setErrors] = useState<Errors>({});
   const [opened, setOpened] = useState(false);
@@ -18,6 +18,7 @@ export default function ShareForm() {
 
   function pick(v: number) { setShares(String(Math.min(offer.shares, Math.max(offer.lot, v)))); setErrors(({ shares: _, ...rest }) => rest); setOpened(false); }
   function submit(e: FormEvent<HTMLFormElement>) {
+    if (review) { e.preventDefault(); return; }
     const data = new FormData(e.currentTarget), r = check((f) => String(data.get(f) ?? ""));
     if (r.ok) { setErrors({}); setOpened(true); return; } // the browser posts the form to a new tab
     e.preventDefault(); setErrors(r.errors); setOpened(false);
@@ -52,8 +53,10 @@ export default function ShareForm() {
         {error("agree")}
       </div>
       <div className="row wide">
-        <button className="btn wa-btn" type="submit"><WhatsAppIcon />Register on WhatsApp</button>
-        <p className="hint" role="status">{opened
+        <button className="btn wa-btn" type="submit" disabled={review}><WhatsAppIcon />Register on WhatsApp</button>
+        <p className="hint" role="status">{review
+          ? <><strong>Switched off in this draft.</strong> Once the offering is open, this button opens WhatsApp with the details filled in, and the investor presses send. This website does not store them.</>
+          : opened
           ? <><strong>One more step:</strong> press send in WhatsApp. We only receive your registration once you send it. If WhatsApp did not open, press the button again.</>
           : <>WhatsApp opens with your details filled in, and you press send. This website does not store them. <a href="#privacy">Privacy Policy</a></>}</p>
       </div>

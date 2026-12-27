@@ -8,7 +8,7 @@ import { WhatsAppCta } from "@/components/WhatsApp";
 import JsonLd from "@/components/JsonLd";
 import { pageGraphs } from "@/lib/seo";
 import Words from "@/components/Words";
-import { home, offer, site, usd } from "@/lib/content";
+import { home, offer, offerOpen, site, usd } from "@/lib/content";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -58,7 +58,7 @@ export default function Home() {
         <ul className="prism" data-prism>{home.industries.map((name, i) => <li key={name} className={i ? undefined : "on"}><IndustryArt i={i} /><span className="name">{name}</span></li>)}</ul>
       </section>
 
-      <section className="scene offer-strip" data-scene="wave" aria-labelledby="offering">
+      {offerOpen ? <section className="scene offer-strip" data-scene="wave" aria-labelledby="offering">
         <div className="container">
           <p className="strap">{offer.company}</p>
           <h2 id="offering"><Words text="Proposed Share Offering" /></h2>
@@ -69,7 +69,7 @@ export default function Home() {
           <div className="actions"><Link className="btn" href="/invest">See the share offering</Link></div>
           <p className="fine">{offer.status}</p>
         </div>
-      </section>
+      </section> : null}
 
       <section className="scene closing" data-scene="lotus-center" aria-labelledby="consult">
         <div className="container">
