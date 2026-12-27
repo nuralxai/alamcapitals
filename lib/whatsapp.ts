@@ -1,6 +1,8 @@
 // The one place that uses the WhatsApp number, which comes from WHATSAPP_NUMBER in .env and is never committed.
 // Pages link to /whatsapp, which forwards to the chat, so the number is never part of a page.
 // Do not import this file from a component.
+import type { Registration } from "./registration.ts";
+import { offer, usd } from "./content.ts";
 
 /** What the opening message says, by the `about` value in the link. */
 const TOPICS: Record<string, string> = {
@@ -29,9 +31,23 @@ const REQUESTS: Record<string, string> = {
 };
 const pick = (from: Record<string, string>, about: string | null) => (about && Object.hasOwn(from, about) ? from[about] : undefined);
 
-export function chatUrl(about: string | null) {
+function chat(text: string) {
   const number = process.env.WHATSAPP_NUMBER;
   if (!number || !/^\d{8,15}$/.test(number)) throw new Error("WHATSAPP_NUMBER is missing or not digits only. See .env.example.");
+  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+}
+
+export function chatUrl(about: string | null) {
   const request = pick(REQUESTS, about) ?? `enquire about ${pick(TOPICS, about) ?? "your services"}`;
-  return `https://wa.me/${number}?text=${encodeURIComponent(`Hello ALAM CAPITALS, I would like to ${request}.`)}`;
+  return chat(`Hello ALAM CAPITALS, I would like to ${request}.`);
+}
+
+/** The chat with a filled-in registration for the share offering. The visitor sends it from their own WhatsApp. */
+export function registrationUrl(r: Registration) {
+  return chat([
+    `Hello ${offer.company}, I would like to register for the proposed share offering.`, "",
+    `Name: ${r.name}`, `Email: ${r.email}`, `Phone / WhatsApp: ${r.phone}`, `Country: ${r.country}`,
+    `Shares: ${r.shares.toLocaleString("en-US")} at ${usd(offer.price)} per share`, `Total: ${usd(r.shares * offer.price)}`, "",
+    "I understand that this offering is proposed and subject to legal and regulatory confirmation, and that registering is not a payment or a contract.",
+  ].join("\n"));
 }

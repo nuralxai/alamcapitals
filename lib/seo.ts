@@ -94,7 +94,7 @@ ${about.intro[0]}
 - Headquarters: ${site.address.join(", ")}, Malaysia.
 - Group companies: ${about.companies.map((c) => `${c.name} (${c.spec})`).join("; ")}.
 - Industries served: ${home.industries.join(", ")}.
-- Contact: through the WhatsApp chat button on ${url("/contact-us")}. There is no enquiry form.
+- Contact: through the WhatsApp chat button on ${url("/contact-us")}. There is no general enquiry form.
 
 ## Research: IRAIRF partnership
 ${researchText.join("\n\n")}

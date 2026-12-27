@@ -167,6 +167,24 @@ export const research = {
   ],
 };
 
+/** Opens the share offering to the public: its page, its links on the site and its registration. Read when building. */
+export const offerOpen = process.env.NEXT_PUBLIC_OFFER_OPEN === "1";
+
+/** The proposed share offering at /investors. Every figure on the page, in the form and in the chat message comes from here. */
+export const offer = {
+  company: "ALAM CAPITALS BERHAD",
+  price: 10, lot: 10, shares: 50000, equity: "10%", year: "2030",
+  journey: "Be part of our proposed journey towards the Bursa Malaysia LEAP Market by 2030.",
+  status: "Proposed offering, subject to legal and regulatory confirmation.",
+  notes: [
+    "This offering is proposed. It is subject to legal and regulatory confirmation, and its terms may change.",
+    "ALAM CAPITALS BERHAD is incorporated in Malaysia. The equivalent amount in Malaysian Ringgit and the way US dollars are converted will be set out in the offer documents.",
+    "Registering tells us you are interested. It is not a payment, an allotment of shares or a contract. Please do not send money until you have received and read the offer documents.",
+    "A LEAP Market listing by 2030 is a goal, not a promise. Shares can lose value, and shares in an unlisted company can be hard to sell.",
+  ],
+};
+export const usd = (n: number) => `USD ${n.toLocaleString("en-US")}`;
+
 export const contact = {
   h1: "Let's Start a Conversation",
   intro: "Whether you are planning a cloud migration, developing an AI-powered product, strengthening your cyber security or expanding your technology team, we are ready to discuss your requirements.",

@@ -2,7 +2,7 @@ import Link from "next/link";
 import Lotus from "@/components/Lotus";
 import TowerLights from "@/components/TowerLights";
 import { WhatsAppCta } from "@/components/WhatsApp";
-import { site } from "@/lib/content";
+import { offerOpen, site } from "@/lib/content";
 
 export default function Footer() {
   return (
@@ -25,6 +25,7 @@ export default function Footer() {
             {process.env.NEXT_PUBLIC_CAREERS_URL ? <li><a href={process.env.NEXT_PUBLIC_CAREERS_URL}>Careers</a></li> : null}
             <li><Link href="/contact-us">Partnerships</Link></li>
             <li><Link href="/products#dengue">Research &amp; Innovation</Link></li>
+            {offerOpen ? <li><Link href="/investors">Proposed Share Offering</Link></li> : null}
             <li><a href="/contact-us#privacy">Privacy Policy</a></li>
             <li><a href="/contact-us#terms">Terms of Use</a></li>
           </ul>

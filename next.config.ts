@@ -1,14 +1,18 @@
 import type { NextConfig } from "next";
 const csp = [
   "default-src 'self'", "script-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:",
-  "font-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'", "object-src 'none'",
+  "font-src 'self'", "connect-src 'self'", "frame-ancestors 'none'", "base-uri 'self'", // The share registration form is answered with a redirect to WhatsApp.
+  "form-action 'self' https://wa.me https://api.whatsapp.com https://web.whatsapp.com", "object-src 'none'",
 ].join("; ");
 const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   // alamcap.com (no www) goes to the one address that is indexed. Only applies if the proxy passes the Host header on.
   async redirects() {
-    return [{ source: "/:path*", has: [{ type: "host", value: "alamcap.com" }], destination: "https://www.alamcap.com/:path*", permanent: true }];
+    return [
+      { source: "/:path*", has: [{ type: "host", value: "alamcap.com" }], destination: "https://www.alamcap.com/:path*", permanent: true },
+      ...(process.env.NEXT_PUBLIC_OFFER_OPEN === "1" ? [{ source: "/invest", destination: "/investors", permanent: false }] : []),
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: [
