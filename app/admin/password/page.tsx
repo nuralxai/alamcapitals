@@ -1,24 +1,30 @@
 import { redirect } from "next/navigation";
 import AdminBar, { Say } from "@/components/AdminBar";
-import { admin } from "@/lib/admin";
+import { NewPassword } from "@/components/AdminSteps";
+import { visitor } from "@/lib/admin";
 
-export default async function Password({ searchParams }: { searchParams: Promise<{ say?: string | string[] }> }) {
-  const user = await admin(), { say } = await searchParams;
-  if (!user) redirect("/admin");
+export default async function Security({ searchParams }: { searchParams: Promise<{ say?: string | string[] }> }) {
+  const at = await visitor(), { say } = await searchParams;
+  if (at?.stage !== "full") redirect("/admin");
   return (
     <>
       <AdminBar />
       <main id="main" className="login">
-        <h1>Change password</h1>
-        <Say code={say === "wrong" ? undefined : typeof say === "string" ? say : undefined} />
-        {say === "wrong" ? <p className="say" role="status">The current password is not right.</p> : null}
+        <h1>Password and authenticator</h1>
+        <Say code={typeof say === "string" ? say : undefined} />
         <form action="/admin/password/save" method="post">
-          <input type="hidden" name="user" autoComplete="username" value={user} />
+          <h2>Change password</h2>
+          <input type="hidden" name="user" autoComplete="username" value={at.user} />
           <label>Current password<input name="current" type="password" autoComplete="current-password" required /></label>
-          <label>New password<input name="next" type="password" autoComplete="new-password" minLength={12} maxLength={200} required /><small>At least 12 characters.</small></label>
-          <label>New password again<input name="again" type="password" autoComplete="new-password" minLength={12} maxLength={200} required /></label>
+          <NewPassword />
           <button className="main">Change password</button>
         </form>
+        {at.old ? null : <form className="more" action="/admin/authenticator" method="post">
+          <h2>Authenticator app</h2>
+          <p>You have {at.left} unused recovery {at.left === 1 ? "code" : "codes"}. For a new phone or new recovery codes, set the app up again. The current app and codes work until the new setup is finished.</p>
+          <label>Current password<input name="current" type="password" autoComplete="current-password" required /></label>
+          <button>Set up again</button>
+        </form>}
       </main>
     </>
   );

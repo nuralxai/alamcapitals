@@ -1,0 +1,7 @@
+/* The steps of signing in: new password, authenticator setup, recovery codes. The QR code and the codes keep their own white background. */
+/* The public site has a .say too, a very large statement. */
+.desk .say{font:600 16px/1.5 var(--font);letter-spacing:0}
+.login .more{margin-top:36px;padding-top:28px;border-top:1px solid var(--line)}.login form h2{margin:0}.login .aside{margin-top:14px}.login button{width:100%}.login .aside button{border-color:transparent;background:none}
+.qr{display:block;width:min(100%,260px);margin:0 auto;border:1px solid var(--line);border-radius:14px;background:#fff;color:#000}
+.desk code{font:600 17px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em}.key{display:block;margin-top:8px;overflow-wrap:anywhere}
+.codes{list-style:none;margin:0;padding:18px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px}
